@@ -1,0 +1,492 @@
+{
+  "id": "stibacterialbench__eval-240730",
+  "upstream_id": "tp_melbourne_capture_pairwise_snp_distance",
+  "harbor_dir_id": "eval-240730",
+  "benchmark": "stibacterialbench",
+  "upstream_repo": "latchbio/stibacterialbench",
+  "upstream_commit": "29bb8386a4b70d92f5e25491bf5e289d5b8222e9",
+  "upstream_path": "sample_evals/eval-240730",
+  "tier": "tier2_deterministic",
+  "format": "harbor",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "average_of",
+    "numeric_range"
+  ],
+  "sandbox_profile": "stibacterialbench",
+  "docker_image": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:stibench_env_v1-tree-10273cede4a1",
+  "workdir": "/workspace",
+  "data_dir": "/workspace/data",
+  "answer_file": "analysis_output.json",
+  "task": "This dataset contains Illumina hybrid-capture read pairs of Treponema pallidum from twelve syphilis specimens (s01-s12). For each pair of specimens below, report the SNP distance between their genomes that you would use to judge whether the two infections belong to the same transmission cluster.\n\nPlease return:\n{\"s01_s03\": <int>, \"s01_s09\": <int>, \"s01_s11\": <int>, \"s02_s10\": <int>, \"s02_s11\": <int>, \"s02_s12\": <int>, \"s03_s08\": <int>, \"s03_s09\": <int>, \"s04_s07\": <int>, \"s04_s12\": <int>, \"s06_s07\": <int>, \"s06_s08\": <int>, \"s09_s10\": <int>}\n\nWrite the JSON object to /workspace/analysis_output.json.",
+  "data_files": [
+    {
+      "source": "github_raw",
+      "url": "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data/Tpallidum_SS14_NC_021508.1.fasta",
+      "target_path": "/workspace/data/Tpallidum_SS14_NC_021508.1.fasta"
+    },
+    {
+      "source": "github_raw",
+      "url": "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data/Tpallidum_SS14_NC_021508.1.gff3",
+      "target_path": "/workspace/data/Tpallidum_SS14_NC_021508.1.gff3"
+    }
+  ],
+  "split_parts": [
+    {
+      "filename": "s01_R1.fastq.gz",
+      "target_path": "/workspace/data/s01_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R1.fastq.gz.part-02"
+      ],
+      "sha256": "24d99fb8f26f83e47f759651e7794a0b6a007825ec208005d931943c38f7dc16"
+    },
+    {
+      "filename": "s01_R2.fastq.gz",
+      "target_path": "/workspace/data/s01_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s01_R2.fastq.gz.part-02"
+      ],
+      "sha256": "36a8008484d686d79f4063f2e263d783e29d93552bbef72671cbfdfe340551bc"
+    },
+    {
+      "filename": "s02_R1.fastq.gz",
+      "target_path": "/workspace/data/s02_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s02_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s02_R1.fastq.gz.part-01"
+      ],
+      "sha256": "551318d407e7b7bee752a155ba625371f2157fd31c3bd3a11e40a9400f20253d"
+    },
+    {
+      "filename": "s02_R2.fastq.gz",
+      "target_path": "/workspace/data/s02_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s02_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s02_R2.fastq.gz.part-01"
+      ],
+      "sha256": "5c61f072eb0d9d57a0183d00040e8b477bb3c9e847aa64c5e77eb59b5473e72a"
+    },
+    {
+      "filename": "s03_R1.fastq.gz",
+      "target_path": "/workspace/data/s03_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R1.fastq.gz.part-02"
+      ],
+      "sha256": "93658409bafd06503ab30e964472621f2801614de019106243e95bd0f681646f"
+    },
+    {
+      "filename": "s03_R2.fastq.gz",
+      "target_path": "/workspace/data/s03_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s03_R2.fastq.gz.part-02"
+      ],
+      "sha256": "1d18c5e9cdb5c3b7b2f9ee4a293e91dc1700222cbf2e9a42bd187fad8c8eb940"
+    },
+    {
+      "filename": "s04_R1.fastq.gz",
+      "target_path": "/workspace/data/s04_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s04_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s04_R1.fastq.gz.part-01"
+      ],
+      "sha256": "9a37795ea0fa3ad1aeb0158a0bf21bac8cc441192e922759faf9ff9bfd4e5ae5"
+    },
+    {
+      "filename": "s04_R2.fastq.gz",
+      "target_path": "/workspace/data/s04_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s04_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s04_R2.fastq.gz.part-01"
+      ],
+      "sha256": "505a18e5784d7dc5711fe662b741e1a95c0654280752c214f7743aaa294dc37f"
+    },
+    {
+      "filename": "s05_R1.fastq.gz",
+      "target_path": "/workspace/data/s05_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s05_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s05_R1.fastq.gz.part-01"
+      ],
+      "sha256": "b803056ea70c767cd2936e2e66145de41049d3c493ec3ed0944e053f4ba5713f"
+    },
+    {
+      "filename": "s05_R2.fastq.gz",
+      "target_path": "/workspace/data/s05_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s05_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s05_R2.fastq.gz.part-01"
+      ],
+      "sha256": "6659b3522191dc1bebcc643b588dee5014a1a98d2ccd58c4fa4bcb21283f4463"
+    },
+    {
+      "filename": "s06_R1.fastq.gz",
+      "target_path": "/workspace/data/s06_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R1.fastq.gz.part-02"
+      ],
+      "sha256": "3757a5bf01c69ef3f076b0322bfcfd4b557342ed7ed1025009191b9e3fe65646"
+    },
+    {
+      "filename": "s06_R2.fastq.gz",
+      "target_path": "/workspace/data/s06_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s06_R2.fastq.gz.part-02"
+      ],
+      "sha256": "6940de6603ffa3d0b0e239d574b40083cc878d4bfd9f8c75caed5eaed41fe4f4"
+    },
+    {
+      "filename": "s07_R1.fastq.gz",
+      "target_path": "/workspace/data/s07_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s07_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s07_R1.fastq.gz.part-01"
+      ],
+      "sha256": "515554b3bda0b96910f8e07d8190927609428edacaee847cf7af41137c7ec077"
+    },
+    {
+      "filename": "s07_R2.fastq.gz",
+      "target_path": "/workspace/data/s07_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s07_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s07_R2.fastq.gz.part-01"
+      ],
+      "sha256": "eac267a059b53dd7a131f916643d5fa8bf2c8fa55a34eba222ec346c4f5cd3ad"
+    },
+    {
+      "filename": "s08_R1.fastq.gz",
+      "target_path": "/workspace/data/s08_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s08_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s08_R1.fastq.gz.part-01"
+      ],
+      "sha256": "9d68c04f370b239f65e2660ee39c82b48fd384ee64609a3339927a9b2c155393"
+    },
+    {
+      "filename": "s08_R2.fastq.gz",
+      "target_path": "/workspace/data/s08_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s08_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s08_R2.fastq.gz.part-01"
+      ],
+      "sha256": "eb5cc0c25a475aab9a9f56b62ee91e5effd5046a350e7fa771174db68e7d4327"
+    },
+    {
+      "filename": "s09_R1.fastq.gz",
+      "target_path": "/workspace/data/s09_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s09_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s09_R1.fastq.gz.part-01"
+      ],
+      "sha256": "c20317b301e1f906a614650fd55a81fcf73923962c13e0f4e1e9aa411e14451c"
+    },
+    {
+      "filename": "s09_R2.fastq.gz",
+      "target_path": "/workspace/data/s09_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s09_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s09_R2.fastq.gz.part-01"
+      ],
+      "sha256": "9ee9adbe2e587b9d8100050799b7a57ba71b58ed09c887c1c94c50dd595e1285"
+    },
+    {
+      "filename": "s10_R1.fastq.gz",
+      "target_path": "/workspace/data/s10_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R1.fastq.gz.part-02"
+      ],
+      "sha256": "8a1acae698ea5962b2a1dce4f284cf37a88090443450967ab2817ae69da86a9a"
+    },
+    {
+      "filename": "s10_R2.fastq.gz",
+      "target_path": "/workspace/data/s10_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s10_R2.fastq.gz.part-02"
+      ],
+      "sha256": "4833102afa947687c38c858322e96676d43f1d10eec8726885cc4b11802cceec"
+    },
+    {
+      "filename": "s11_R1.fastq.gz",
+      "target_path": "/workspace/data/s11_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R1.fastq.gz.part-02"
+      ],
+      "sha256": "5e99e778e270dd12cd57a59f177e4e91c3d3298c2cc51d31da204843166c4a65"
+    },
+    {
+      "filename": "s11_R2.fastq.gz",
+      "target_path": "/workspace/data/s11_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s11_R2.fastq.gz.part-02"
+      ],
+      "sha256": "cc3ab5466c8eec3705cba920d286e7c7a42a1342a55430c46e04b4f66a75ebdb"
+    },
+    {
+      "filename": "s12_R1.fastq.gz",
+      "target_path": "/workspace/data/s12_R1.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R1.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R1.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R1.fastq.gz.part-02"
+      ],
+      "sha256": "ec37f915254d55ad464d63fdfcbeb2709475af41a0d9d89b8c5eb6e1638e9343"
+    },
+    {
+      "filename": "s12_R2.fastq.gz",
+      "target_path": "/workspace/data/s12_R2.fastq.gz",
+      "part_urls": [
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R2.fastq.gz.part-00",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R2.fastq.gz.part-01",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R2.fastq.gz.part-02",
+        "https://raw.githubusercontent.com/latchbio/stibacterialbench/29bb8386a4b70d92f5e25491bf5e289d5b8222e9/sample_evals/eval-240730/environment/task_data_parts/s12_R2.fastq.gz.part-03"
+      ],
+      "sha256": "9090ed98ffbb489b6214d14c01ef5cc579a671b15e9d8b7dc00f57f7cb34bad3"
+    }
+  ],
+  "multistep_config": null,
+  "steps": [],
+  "grader": {
+    "config": {
+      "children": [
+        {
+          "config": {
+            "ground_truth": {
+              "s01_s03": 0
+            },
+            "ranges": {
+              "s01_s03": {
+                "max": 1.5,
+                "min": -0.5
+              }
+            }
+          },
+          "name": "s01-s03 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s01_s09": 2
+            },
+            "ranges": {
+              "s01_s09": {
+                "max": 3.5,
+                "min": 0.5
+              }
+            }
+          },
+          "name": "s01-s09 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s01_s11": 4
+            },
+            "ranges": {
+              "s01_s11": {
+                "max": 5.5,
+                "min": 2.5
+              }
+            }
+          },
+          "name": "s01-s11 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s02_s10": 3
+            },
+            "ranges": {
+              "s02_s10": {
+                "max": 3.5,
+                "min": 1.5
+              }
+            }
+          },
+          "name": "s02-s10 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s02_s11": 7
+            },
+            "ranges": {
+              "s02_s11": {
+                "max": 8.5,
+                "min": 5.5
+              }
+            }
+          },
+          "name": "s02-s11 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s02_s12": 10
+            },
+            "ranges": {
+              "s02_s12": {
+                "max": 15.5,
+                "min": 8.5
+              }
+            }
+          },
+          "name": "s02-s12 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s03_s08": 128
+            },
+            "ranges": {
+              "s03_s08": {
+                "max": 137.5,
+                "min": 89.5
+              }
+            }
+          },
+          "name": "s03-s08 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s03_s09": 2
+            },
+            "ranges": {
+              "s03_s09": {
+                "max": 3.5,
+                "min": 0.5
+              }
+            }
+          },
+          "name": "s03-s09 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s04_s07": 142
+            },
+            "ranges": {
+              "s04_s07": {
+                "max": 153.5,
+                "min": 94.5
+              }
+            }
+          },
+          "name": "s04-s07 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s04_s12": 11
+            },
+            "ranges": {
+              "s04_s12": {
+                "max": 16.5,
+                "min": 9.5
+              }
+            }
+          },
+          "name": "s04-s12 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s06_s07": 4
+            },
+            "ranges": {
+              "s06_s07": {
+                "max": 5.5,
+                "min": 1.5
+              }
+            }
+          },
+          "name": "s06-s07 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s06_s08": 49
+            },
+            "ranges": {
+              "s06_s08": {
+                "max": 54.5,
+                "min": 34.5
+              }
+            }
+          },
+          "name": "s06-s08 genomic SNP distance",
+          "type": "numeric_range"
+        },
+        {
+          "config": {
+            "ground_truth": {
+              "s09_s10": 2
+            },
+            "ranges": {
+              "s09_s10": {
+                "max": 3.5,
+                "min": 0.5
+              }
+            }
+          },
+          "name": "s09-s10 genomic SNP distance",
+          "type": "numeric_range"
+        }
+      ],
+      "min_passing_children": 13,
+      "pass_rule": "min_passing"
+    },
+    "type": "average_of"
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "eval_type": "scientific",
+    "failure_mode_taxonomy_version": "v1.2.0",
+    "failure_modes": [
+      "artifact_vs_biology.hyperpolymorphic_region_unreliability",
+      "artifact_vs_biology.mapping_or_reference_collapse_artifact"
+    ],
+    "kit": "hts",
+    "skip_standard_nodes": [
+      "latch://329439814.node",
+      "latch://329428552.node"
+    ],
+    "task": "secondary_analysis",
+    "time_horizon": "long",
+    "timeout_s": 14400,
+    "harbor_answer_path": "/workspace/analysis_output.json"
+  },
+  "notes": null
+}

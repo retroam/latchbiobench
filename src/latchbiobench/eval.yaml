@@ -1,0 +1,16 @@
+title: "LatchBioBench: Unified Bioinformatics & Biosecurity Agent Benchmark"
+description: |
+  Unified Inspect AI benchmark combining all 59 publicly runnable tasks across 13 LatchBio bioinformatics, therapeutics, clinical, and biosecurity agent evaluation repositories (excluding scBench). Includes 38 Tier 1 JSON tasks (SpatialBench, TxBench-PP, VariantBench, MetagenomicsBench) and 21 Tier 2 Harbor tasks across 9 newer benchmarks including deterministic, LLM-rubric, and multistep clinical/discovery workflows.
+group: Coding
+contributors:
+  - retroam
+version: "1-A"
+tasks:
+  - name: latchbiobench
+    dataset_samples: 59
+tags:
+  - Agent
+  - Biology
+metadata:
+  sandbox:
+    - solver

@@ -1,0 +1,59 @@
+{
+  "id": "variantbench__chry_father_son_concordance_11",
+  "upstream_id": "chry_father_son_concordance_11",
+  "benchmark": "variantbench",
+  "upstream_repo": "latchbio/variantbench",
+  "upstream_commit": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+  "upstream_path": "evals/chry_father_son_concordance_11/eval.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "This dataset is a joint-called family quartet whole-exome sequencing VCF (Illumina, GRCh37) with proband `SAMPLE_A` and his father `SAMPLE_B` among the four samples. Report the number of biallelic PASS SNV positions on non-PAR chromosome Y where father and son most likely have discordant genotypes.\n\nReport:\n\n  - `n_chry_father_son_discordant`: integer count.\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"n_chry_father_son_discordant\": <int>}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://254218708.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://254218708.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "254218708/quartet.anonymized.vcf",
+      "target_path": "quartet.anonymized.vcf",
+      "size_bytes": 130632304,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "numeric_tolerance",
+    "config": {
+      "tolerances": {
+        "n_chry_father_son_discordant": {
+          "type": "absolute",
+          "value": 5
+        }
+      },
+      "ground_truth": {
+        "n_chry_father_son_discordant": 0
+      }
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": "illumina_exome",
+    "task": "specialized_germline_analyses",
+    "assay": "exome_sequencing",
+    "eval_type": "scientific",
+    "time_horizon": "small"
+  },
+  "notes": "This eval tests whether the agent can apply non-PAR chromosome Y inheritance biology and report essentially zero biological father–son discordance. Agents commonly fail by reporting the VCF artifact count (~37), confusing concordance percentages with counts, or misunderstanding the PAR region. The ±5 tolerance allows a small residual after stringent mapping and quality filters while clearly rejecting the fully artifact-driven count."
+}

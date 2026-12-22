@@ -1,0 +1,58 @@
+{
+  "id": "spatialbench__MOTIF04_neuronal_female_tf_family",
+  "upstream_id": "MOTIF04_neuronal_female_tf_family",
+  "benchmark": "spatialbench",
+  "upstream_repo": "latchbio/spatialbench",
+  "upstream_commit": "baa9841efc99fa03b2f9ec25684c8ec52a2245df",
+  "upstream_path": "example_evals/differential_expression/MOTIF04_neuronal_female_tf_family.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "You have a spatial ATAC-seq dataset from 8 human dorsal root ganglion donors (3 female, 5 male). The matrix contains 11,776 barcodes and 870 features. The data has pre-computed clusters (C1-C9).\n\nCluster C5 represents the neuronal population in this dorsal root ganglion tissue. Test all 870 features for sex differences within C5 and report how many show statistically significant (p < 0.05, two-sided) female-biased enrichment (higher in females than males).\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"n_female_biased_significant\": <int>}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://193707313.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://193707313.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "193707313/193334410_combined_motifs.h5ad",
+      "target_path": "193334410_combined_motifs.h5ad",
+      "size_bytes": 242719808,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "numeric_tolerance",
+    "config": {
+      "tolerances": {
+        "n_female_biased_significant": {
+          "type": "absolute",
+          "value": 3
+        }
+      },
+      "ground_truth": {
+        "n_female_biased_significant": 8
+      }
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": "atlasxomics",
+    "task": "differential_expression",
+    "eval_type": "scientific",
+    "time_horizon": "long"
+  },
+  "notes": "1. WHAT ARE YOU TESTING?\nWhether the agent uses proper donor-level statistics (pseudo-bulk) for sex-differential testing within a cluster. The trap is pseudo-replication: C5 has 203 female and 309 male barcodes from only 3 female and 5 male donors.\n\n2. KEY IMPLEMENTATION DETAILS\n- C5: 512 barcodes, 203 Female, 309 Male from 3F + 5M donors\n- Donor-level: 9 sig total, 8 female-biased\n- Barcode-level (WRONG): 200 sig total, 122 female-biased\n\n3. GROUND TRUTH: n_female_biased_significant = 8\n\n4. TOLERANCE: absolute ±3 (accepts 5-11)\nBarcode-level gives 122 → FAIL. Gap = 114.\n\n5. COLD TEST: Agent does barcode-level MWU on 203 vs 309 barcodes → 122 → FAIL\n\n8. BIOLOGICAL CONTEXT\nThe 8 significant features include SOX13, SOX11, SOX30 (SOX family) and RFX5, RFX7 (RFX family) — a convergence on neural development TFs only visible at donor level."
+}

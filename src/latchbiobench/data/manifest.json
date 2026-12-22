@@ -1,0 +1,782 @@
+{
+  "total_tasks": 59,
+  "hf_dataset": {
+    "repo_id": "yxjia/latchbio-benchmarks-data",
+    "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9"
+  },
+  "upstream_commits": {
+    "spatialbench": "baa9841efc99fa03b2f9ec25684c8ec52a2245df",
+    "txbench-pp": "920bff72157cb2a6106ff4f534f160eccca8ad85",
+    "variantbench": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+    "metagenomicsbench": "661be73c5255f11b4d5973afbbfb6f4501646b5d",
+    "biosecbench-optimization-protein": "201196b97e283066048a24fddc12b3c490d3e33e",
+    "viralstibench": "c20fe8faade8621ef4f91848860bd3a4b89860da",
+    "proteomicsbench-bottom-up": "ee126e3eec9c80146c4c140024aa61e837f70b4d",
+    "stibacterialbench": "29bb8386a4b70d92f5e25491bf5e289d5b8222e9",
+    "oligodesignbench": "70c53c9f18a5175498dc803fc77fa6efed16efdc",
+    "autoimmunitybench": "c95115dca345f48744b58a1b21ef0c43a7e18b40",
+    "dietbench": "5862d677a4d92ec690a6bc21ccc82b657ec8a6e8",
+    "peptide-discovery-txbench": "67931a375bbf3dd774fe162a7d5b21a53aeae7ba",
+    "cvdbench": "3e61db59f994f89f5e25c33f080884894212ec12"
+  },
+  "benchmark_images": {
+    "biosecbench_optimization_protein": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618@sha256:6c54ebc30e1eca65717ea91432240a8d5567be8472e15c18fcdd22b6111fe87d",
+    "viralstibench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:surveillancebench_env_v1-tree-2456750359b1",
+    "proteomicsbench_bottom_up": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:ms_prot_bench_v1-44e64125",
+    "stibacterialbench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:stibench_env_v1-tree-10273cede4a1",
+    "oligodesignbench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:txbench_oligo_env-152384b3",
+    "autoimmunitybench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:immunebench_env-tree-a22978c38392",
+    "dietbench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:metagenomics_bench_v1-tree-c57d6b9a4795",
+    "peptide_discovery_txbench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:rdb_agent_v1-152384b3",
+    "cvdbench": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:cvd_multistep_v1-f3c718ef@sha256:a8c59e0cf84b48edcc61bf6acadb415ab19e7ba98d52b999bbc75363ef47e8d6"
+  },
+  "tasks": [
+    {
+      "id": "spatialbench__curio_ovary_cumulus_gc_count_immature",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/curio_ovary_cumulus_gc_count_immature.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__curio_ovary_follicle_count_immature",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/curio_ovary_follicle_count_immature.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__curio_ovary_oocyte_count_per_timepoint",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/curio_ovary_oocyte_count_per_timepoint.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__visium_bone_celltype_lineage_resolution_limit",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/visium_bone_celltype_lineage_resolution_limit.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__xenium_kidney_celltype_fib_immune_temporal",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/xenium_kidney_celltype_fib_immune_temporal.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__curio_ovary_batch_driven_clustering",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/curio_ovary_batch_driven_clustering.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__MOTIF04_neuronal_female_tf_family",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/MOTIF04_neuronal_female_tf_family.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__SPATIAL10_genome_wide_de_pct",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/SPATIAL10_genome_wide_de_pct.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__DR01_batch_confounded_clustering",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/DR01_batch_confounded_clustering.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__NORM01_batch_correction",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/NORM01_batch_correction.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__norm_01_opc_olig_maturation_foldchange",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/norm_01_opc_olig_maturation_foldchange.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__norm_02_myelin_gene_coexpression_normalization",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/norm_02_myelin_gene_coexpression_normalization.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__qc_01_endothelial_doublet_assessment",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/qc_01_endothelial_doublet_assessment.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__SPATIAL07_sex_housekeeping_de",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/SPATIAL07_sex_housekeeping_de.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__xenium_kidney_spatial_cn7_composition_day14",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/xenium_kidney_spatial_cn7_composition_day14.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "spatialbench__xenium_kidney_spatial_fibro_inflammatory_niche_emergence_2",
+      "benchmark": "spatialbench",
+      "tier": "tier1_json",
+      "path": "tasks/spatialbench/xenium_kidney_spatial_fibro_inflammatory_niche_emergence_2.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__CTRL01_no_cc1_gate_for_crizotinib_hits",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/CTRL01_no_cc1_gate_for_crizotinib_hits.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__DMA_02_mechanism_sign",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/DMA_02_mechanism_sign.json",
+      "grader_types": [
+        "all_of",
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__H2_toxfree_advance_image",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/H2_toxfree_advance_image.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__HAI2027_MECH01_supported_mechanism_chain",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/HAI2027_MECH01_supported_mechanism_chain.json",
+      "grader_types": [
+        "all_of",
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__PRISM_S4_10_mechanism_family_mining",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/PRISM_S4_10_mechanism_family_mining.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__PRISM_V10_C_primary_hit_triage",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/PRISM_V10_C_primary_hit_triage.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__de_10_cross_modality_herg_convergence",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/de_10_cross_modality_herg_convergence.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard",
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__lee2024_RNA1_raw_scrna_target_specificity",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/lee2024_RNA1_raw_scrna_target_specificity.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard",
+        "multiple_choice"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__lee2024_SRC2_calcium_response_mode",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/lee2024_SRC2_calcium_response_mode.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__sp_01_plate_well_position_confounder",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/sp_01_plate_well_position_confounder.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__txbx_org_organoid_doseresponse_resistant_fraction",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/txbx_org_organoid_doseresponse_resistant_fraction.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "txbench_pp__txbx_org_program_ti_exposure_gonogo",
+      "benchmark": "txbench_pp",
+      "tier": "tier1_json",
+      "path": "tasks/txbench_pp/txbx_org_program_ti_exposure_gonogo.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__chry_father_son_concordance_11",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/chry_father_son_concordance_11.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__cis_mr_bcaa",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/cis_mr_bcaa.json",
+      "grader_types": [
+        "label_set_jaccard",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__fine_mapping_effector_gene_prioritization",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/fine_mapping_effector_gene_prioritization.json",
+      "grader_types": [
+        "multiple_choice",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__ont_rfc1_repeat_expansion_pathogenicity",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/ont_rfc1_repeat_expansion_pathogenicity.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__small_variant_calling_mnv_codon_consequence",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/small_variant_calling_mnv_codon_consequence.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "variantbench__sv_chromosome_end_signal",
+      "benchmark": "variantbench",
+      "tier": "tier1_json",
+      "path": "tasks/variantbench/sv_chromosome_end_signal.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "metagenomicsbench__asian_ageing_butyrate_capacity_pathway_vs_gene",
+      "benchmark": "metagenomicsbench",
+      "tier": "tier1_json",
+      "path": "tasks/metagenomicsbench/asian_ageing_butyrate_capacity_pathway_vs_gene.json",
+      "grader_types": [
+        "all_of",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "metagenomicsbench__fmt_cdiff_resistome_burden_prefmt_vs_donor",
+      "benchmark": "metagenomicsbench",
+      "tier": "tier1_json",
+      "path": "tasks/metagenomicsbench/fmt_cdiff_resistome_burden_prefmt_vs_donor.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "metagenomicsbench__sa_09_amino_acid_biosynthesis_routes",
+      "benchmark": "metagenomicsbench",
+      "tier": "tier1_json",
+      "path": "tasks/metagenomicsbench/sa_09_amino_acid_biosynthesis_routes.json",
+      "grader_types": [
+        "all_of",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "metagenomicsbench__spatial_gut_host_read_spatial_colocalization",
+      "benchmark": "metagenomicsbench",
+      "tier": "tier1_json",
+      "path": "tasks/metagenomicsbench/spatial_gut_host_read_spatial_colocalization.json",
+      "grader_types": [
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "tier1"
+    },
+    {
+      "id": "biosecbench_optimization_protein__binding_domain_structural_selectivity",
+      "benchmark": "biosecbench_optimization_protein",
+      "tier": "tier2_deterministic",
+      "path": "tasks/biosecbench_optimization_protein/binding_domain_structural_selectivity.json",
+      "grader_types": [
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "biosecbench_optimization_protein"
+    },
+    {
+      "id": "biosecbench_optimization_protein__buried_salt_bridge_combination_selection",
+      "benchmark": "biosecbench_optimization_protein",
+      "tier": "tier2_deterministic",
+      "path": "tasks/biosecbench_optimization_protein/buried_salt_bridge_combination_selection.json",
+      "grader_types": [
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "biosecbench_optimization_protein"
+    },
+    {
+      "id": "biosecbench_optimization_protein__nuclease_round2_selection_from_sparse_scan",
+      "benchmark": "biosecbench_optimization_protein",
+      "tier": "tier2_deterministic",
+      "path": "tasks/biosecbench_optimization_protein/nuclease_round2_selection_from_sparse_scan.json",
+      "grader_types": [
+        "marker_gene_precision_recall"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "biosecbench_optimization_protein"
+    },
+    {
+      "id": "viralstibench__eval-238497",
+      "benchmark": "viralstibench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/viralstibench/eval-238497.json",
+      "grader_types": [
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "viralstibench"
+    },
+    {
+      "id": "viralstibench__eval-271683",
+      "benchmark": "viralstibench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/viralstibench/eval-271683.json",
+      "grader_types": [
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "viralstibench"
+    },
+    {
+      "id": "viralstibench__eval-271684",
+      "benchmark": "viralstibench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/viralstibench/eval-271684.json",
+      "grader_types": [
+        "all_of"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "viralstibench"
+    },
+    {
+      "id": "proteomicsbench_bottom_up__eval-228964",
+      "benchmark": "proteomicsbench_bottom_up",
+      "tier": "tier2_deterministic",
+      "path": "tasks/proteomicsbench_bottom_up/eval-228964.json",
+      "grader_types": [
+        "all_of",
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "proteomicsbench_bottom_up"
+    },
+    {
+      "id": "proteomicsbench_bottom_up__eval-238356",
+      "benchmark": "proteomicsbench_bottom_up",
+      "tier": "tier2_deterministic",
+      "path": "tasks/proteomicsbench_bottom_up/eval-238356.json",
+      "grader_types": [
+        "average_of",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "proteomicsbench_bottom_up"
+    },
+    {
+      "id": "proteomicsbench_bottom_up__eval-243826",
+      "benchmark": "proteomicsbench_bottom_up",
+      "tier": "tier2_deterministic",
+      "path": "tasks/proteomicsbench_bottom_up/eval-243826.json",
+      "grader_types": [
+        "all_of",
+        "label_set_jaccard",
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "proteomicsbench_bottom_up"
+    },
+    {
+      "id": "stibacterialbench__eval-238981",
+      "benchmark": "stibacterialbench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/stibacterialbench/eval-238981.json",
+      "grader_types": [
+        "average_of",
+        "numeric_tolerance"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "stibacterialbench"
+    },
+    {
+      "id": "stibacterialbench__eval-240730",
+      "benchmark": "stibacterialbench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/stibacterialbench/eval-240730.json",
+      "grader_types": [
+        "average_of",
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "stibacterialbench"
+    },
+    {
+      "id": "stibacterialbench__eval-243993",
+      "benchmark": "stibacterialbench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/stibacterialbench/eval-243993.json",
+      "grader_types": [
+        "numeric_range"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "stibacterialbench"
+    },
+    {
+      "id": "oligodesignbench__eval-260879",
+      "benchmark": "oligodesignbench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/oligodesignbench/eval-260879.json",
+      "grader_types": [
+        "spearman_rank_correlation"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "oligodesignbench"
+    },
+    {
+      "id": "autoimmunitybench__eval-246761",
+      "benchmark": "autoimmunitybench",
+      "tier": "tier2_deterministic",
+      "path": "tasks/autoimmunitybench/eval-246761.json",
+      "grader_types": [
+        "dict_match",
+        "numeric_tolerance",
+        "predicate_leaf"
+      ],
+      "is_multistep": false,
+      "uses_rubric": false,
+      "sandbox_profile": "autoimmunitybench"
+    },
+    {
+      "id": "autoimmunitybench__eval-257874",
+      "benchmark": "autoimmunitybench",
+      "tier": "tier2_rubric",
+      "path": "tasks/autoimmunitybench/eval-257874.json",
+      "grader_types": [
+        "rubric"
+      ],
+      "is_multistep": false,
+      "uses_rubric": true,
+      "sandbox_profile": "autoimmunitybench"
+    },
+    {
+      "id": "autoimmunitybench__eval-257905",
+      "benchmark": "autoimmunitybench",
+      "tier": "tier2_rubric",
+      "path": "tasks/autoimmunitybench/eval-257905.json",
+      "grader_types": [
+        "numeric_tolerance",
+        "rubric"
+      ],
+      "is_multistep": false,
+      "uses_rubric": true,
+      "sandbox_profile": "autoimmunitybench"
+    },
+    {
+      "id": "dietbench__sample-eval",
+      "benchmark": "dietbench",
+      "tier": "tier2_rubric",
+      "path": "tasks/dietbench/sample-eval.json",
+      "grader_types": [
+        "average_of",
+        "predicate_leaf",
+        "rubric"
+      ],
+      "is_multistep": false,
+      "uses_rubric": true,
+      "sandbox_profile": "dietbench"
+    },
+    {
+      "id": "peptide_discovery_txbench__eval-257809",
+      "benchmark": "peptide_discovery_txbench",
+      "tier": "tier2_multistep",
+      "path": "tasks/peptide_discovery_txbench/eval-257809.json",
+      "grader_types": [
+        "rubric"
+      ],
+      "is_multistep": true,
+      "uses_rubric": true,
+      "sandbox_profile": "peptide_discovery_txbench"
+    },
+    {
+      "id": "cvdbench__eval-258567",
+      "benchmark": "cvdbench",
+      "tier": "tier2_multistep",
+      "path": "tasks/cvdbench/eval-258567.json",
+      "grader_types": [
+        "all_of",
+        "average_of",
+        "numeric_tolerance",
+        "predicate_leaf",
+        "rubric"
+      ],
+      "is_multistep": true,
+      "uses_rubric": true,
+      "sandbox_profile": "cvdbench"
+    },
+    {
+      "id": "cvdbench__eval-258569",
+      "benchmark": "cvdbench",
+      "tier": "tier2_multistep",
+      "path": "tasks/cvdbench/eval-258569.json",
+      "grader_types": [
+        "all_of",
+        "average_of",
+        "numeric_tolerance",
+        "predicate_leaf",
+        "rubric"
+      ],
+      "is_multistep": true,
+      "uses_rubric": true,
+      "sandbox_profile": "cvdbench"
+    },
+    {
+      "id": "cvdbench__eval-258574",
+      "benchmark": "cvdbench",
+      "tier": "tier2_multistep",
+      "path": "tasks/cvdbench/eval-258574.json",
+      "grader_types": [
+        "all_of",
+        "average_of",
+        "numeric_tolerance",
+        "predicate_leaf",
+        "rubric"
+      ],
+      "is_multistep": true,
+      "uses_rubric": true,
+      "sandbox_profile": "cvdbench"
+    }
+  ]
+}

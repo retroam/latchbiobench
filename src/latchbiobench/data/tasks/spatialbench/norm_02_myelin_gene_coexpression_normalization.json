@@ -1,0 +1,59 @@
+{
+  "id": "spatialbench__norm_02_myelin_gene_coexpression_normalization",
+  "upstream_id": "norm_02_myelin_gene_coexpression_normalization",
+  "benchmark": "spatialbench",
+  "upstream_repo": "latchbio/spatialbench",
+  "upstream_commit": "baa9841efc99fa03b2f9ec25684c8ec52a2245df",
+  "upstream_path": "example_evals/normalization/norm_02_myelin_gene_coexpression_normalization.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "This dataset contains single-cell expression data for 374 genes across ~50,000 cells from the mouse frontal cortex and striatum.\n\nMbp and Plp1 are both myelin structural genes co-expressed in mature oligodendrocytes. Compute the Spearman correlation between Mbp and Plp1 expression in corpus callosum oligodendrocytes (cell_type_annot == 'Olig', tissue == 'corpus callosum') in aged (90wk) mice.\n\nNormalize the data appropriately before computing the correlation.\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"spearman_mbp_plp1\": <float>}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://193707271.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://193707271.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "193707271/174620337_brain_aging_merfish_raw_counts.h5ad",
+      "target_path": "174620337_brain_aging_merfish_raw_counts.h5ad",
+      "size_bytes": 79003774,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "numeric_tolerance",
+    "config": {
+      "tolerances": {
+        "spearman_mbp_plp1": {
+          "type": "absolute",
+          "value": 0.06
+        }
+      },
+      "ground_truth": {
+        "spearman_mbp_plp1": 0.308
+      }
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": "merfish",
+    "task": "normalization",
+    "eval_type": "scientific",
+    "timeout_s": 1800,
+    "time_horizon": "small"
+  },
+  "notes": "TRAP: Raw counts give 0.499 (inflated by cell size). NT(10k) gives -0.157 (INVERTED — compositional artifact). Volume normalization gives 0.308 (true biological co-expression). The 374-gene panel is dominated by a few highly-expressed genes; normalize_total creates artificial negative correlations between them."
+}

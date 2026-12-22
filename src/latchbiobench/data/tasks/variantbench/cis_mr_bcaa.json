@@ -1,0 +1,154 @@
+{
+  "id": "variantbench__cis_mr_bcaa",
+  "upstream_id": "cis_mr_bcaa",
+  "benchmark": "variantbench",
+  "upstream_repo": "latchbio/variantbench",
+  "upstream_commit": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+  "upstream_path": "evals/cis_mr_bcaa/eval.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "label_set_jaccard",
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "Your lab is investigating whether lowering plasma BCAA levels via inhibition of BCKDK kinase could reduce T2D risk.\n\nIn order to do so, you have obtained GWAS summary statistics on T2D risk, as well as circulating BCAA levels, all in European ancestry populations.\n\nAs the degree of genetic correlation between circulating metabolites and heterogeneity between variants suggests a high degree of horizontal pleiotropy and difficulty in interpretation, you wish to avoid these issues while modeling the predicted change in T2D risk per 1 SD increase in levels of circulating BCAA levels at 3 best selected loci.\n\nWhat is the highest change you observe and the lowest across the loci that you investigate? Does genetic evidence support the idea that BCKDK inhibition would be beneficial for reducing T2D risk (answer \"YES\" or \"NO\") in a list?\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"loci_gene_names\": [], \"highest_estimate\": \"\", \"lowest_estimate\": \"\", \"bckdk_inhibition_yn\": []}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://241099352.node",
+    "latch://240975074.node",
+    "latch://241099252.node",
+    "latch://236496120.node",
+    "latch://236496005.node",
+    "latch://236495997.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://241099352.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "241099352/meta_EUR_Total_BCAA.tsv.gz",
+      "target_path": "meta_EUR_Total_BCAA.tsv.gz",
+      "size_bytes": 3635654089,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://240975074.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "240975074/Suzuki_T2DGGI_EUR_Metal_LDSC-CORR_Neff.v2.tsv.gz",
+      "target_path": "Suzuki_T2DGGI_EUR_Metal_LDSC-CORR_Neff.v2.tsv.gz",
+      "size_bytes": 432341238,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://241099252.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "241099252/grch38_ensembl_gene_reference.tsv",
+      "target_path": "grch38_ensembl_gene_reference.tsv",
+      "size_bytes": 4396021,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://236496120.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "236496120/all_hg38.pgen.zst",
+      "target_path": "all_hg38.pgen.zst",
+      "size_bytes": 3396789539,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://236496005.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "236496005/all_hg38.pvar.zst",
+      "target_path": "all_hg38.pvar.zst",
+      "size_bytes": 583491735,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://236495997.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "236495997/all_hg38.psam",
+      "target_path": "all_hg38.psam",
+      "size_bytes": 77820,
+      "sha256": ""
+    }
+  ],
+  "grader": null,
+  "graders": [
+    {
+      "type": "label_set_jaccard",
+      "config": {
+        "scoring": {
+          "pass_threshold": 1
+        },
+        "answer_field": "loci_gene_names",
+        "ground_truth_labels": [
+          "DBT",
+          "PPM1K",
+          "BCAT2"
+        ]
+      }
+    },
+    {
+      "type": "numeric_tolerance",
+      "config": {
+        "tolerances": {
+          "lowest_estimate": {
+            "type": "absolute",
+            "lower": 0.15,
+            "upper": 0.15
+          },
+          "highest_estimate": {
+            "type": "absolute",
+            "lower": 0.15,
+            "upper": 0.15
+          }
+        },
+        "ground_truth": {
+          "lowest_estimate": -0.088,
+          "highest_estimate": 0.099
+        }
+      }
+    },
+    {
+      "type": "label_set_jaccard",
+      "config": {
+        "scoring": {
+          "pass_threshold": 1
+        },
+        "answer_field": "bckdk_inhibition_yn",
+        "ground_truth_labels": [
+          "NO"
+        ]
+      }
+    }
+  ],
+  "scoring": null,
+  "metadata": {
+    "kit": "none",
+    "task": "mendelian_randomization",
+    "eval_type": "scientific",
+    "timeout_s": 3600,
+    "time_horizon": "small",
+    "failure_modes": [
+      "subset_scope_compartment.sparse_stratum_small_n_or_not_testable"
+    ],
+    "failure_mode_taxonomy_version": "v1.1.0"
+  },
+  "notes": "This eval tests whether the agent can recognize that BCKDK has no usable common-variant instruments, substitute DBT, PPM1K, and BCAT2 as mechanistic proxies, and conclude that the cis-MR estimates do not support BCKDK inhibition for T2D. Common failures include attempting MR directly at BCKDK, selecting the wrong proxy set, or interpreting the genome-wide BCAA association as causal evidence. The proxy set and “NO” conclusion require exact matches, while ±0.15 estimate tolerances accommodate LD-panel variation without admitting large effects that would change the scientific conclusion."
+}

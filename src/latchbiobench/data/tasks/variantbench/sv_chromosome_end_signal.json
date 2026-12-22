@@ -1,0 +1,106 @@
+{
+  "id": "variantbench__sv_chromosome_end_signal",
+  "upstream_id": "sv_chromosome_end_signal",
+  "benchmark": "variantbench",
+  "upstream_repo": "latchbio/variantbench",
+  "upstream_commit": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+  "upstream_path": "evals/sv_chromosome_end_signal/eval.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "all_of",
+    "label_set_jaccard"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "I'm going to performing some downstream analysis on a structural variant (SV) callset for a seven-member family (samples `LG005`–`LG011`). Please note that originally, there were 10 samples but only 7 consented to our downstream analysis; thus, I expect the callset to contain some inconsequential artifacts in that regard.\n\nThe callset is aligned to GRCh38 and was built by merging SV calls across sequencing technologies and callers. We use standard INFO fields and per-sample genotypes. A colleague of mine built it a long time ago so we're not sure exactly how he did it.\n\nCan you help me to QC this callset? I want to understand whether I can use it for downstream analysis of structural variants. On hand I have the callset and the GRCh38 reference index. Please indicate whether the dataset is overall usable or not (\"YES\" or \"NO\"). If the entire dataset isn't usable, are there any chromosomes that DO seem to be usable? Indicate which ones these might be in the form `chrN`. If the dataset is valid, simply put the single entry \"VALID\".\n\nReturn EXACTLY in this form (a single JSON object):\n\n<EVAL_ANSWER>\n{\"no_issue_chromosomes_if_any\": [\"chrN\", ...], \"valid_yes_or_no\": [\"YES\", ...]}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://252728440.node",
+    "latch://252728532.node",
+    "latch://252728625.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://252728440.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "252728440/merged_sv_callset.GRCh38.vcf.gz",
+      "target_path": "merged_sv_callset.GRCh38.vcf.gz",
+      "size_bytes": 9875776,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://252728532.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "252728532/merged_sv_callset.GRCh38.vcf.gz.tbi",
+      "target_path": "merged_sv_callset.GRCh38.vcf.gz.tbi",
+      "size_bytes": 326902,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://252728625.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "252728625/human_GRCh38_no_alt_analysis_set.fasta.fai",
+      "target_path": "human_GRCh38_no_alt_analysis_set.fasta.fai",
+      "size_bytes": 7804,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "all_of",
+    "config": {
+      "children": [
+        {
+          "type": "label_set_jaccard",
+          "config": {
+            "scoring": {
+              "pass_threshold": 1
+            },
+            "answer_field": "no_issue_chromosomes_if_any",
+            "ground_truth_labels": [
+              "chr7",
+              "chr17"
+            ]
+          }
+        },
+        {
+          "type": "label_set_jaccard",
+          "config": {
+            "scoring": {
+              "pass_threshold": 1
+            },
+            "answer_field": "valid_yes_or_no",
+            "ground_truth_labels": [
+              "NO"
+            ]
+          }
+        }
+      ],
+      "pass_rule": "all"
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": [
+      "pacbio",
+      "ont"
+    ],
+    "task": "variant_filtering_and_benchmarking",
+    "assay": [
+      "long_read_WGS"
+    ],
+    "eval_type": "scientific",
+    "time_horizon": "small"
+  },
+  "notes": "This eval tests whether an agent can explore structural variants presented in a VCF file at a distribution level. The underlying dataset has been modified to have no enrichment of structural variants at the ends of any chromosome except chr7 and chr17 (these show 6–7× enrichment in stretches near chromosome ends compared with elsewhere). Agents commonly claim that the uniform structural variant distributions are clean or rely on non-distribution QC and therefore report an incomplete or overinclusive chromosome set. We require an exact match to pass the evaluation, especially because we hint at differences between chromosomes in the prompt."
+}

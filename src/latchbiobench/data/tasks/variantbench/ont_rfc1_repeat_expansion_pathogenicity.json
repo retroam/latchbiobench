@@ -1,0 +1,86 @@
+{
+  "id": "variantbench__ont_rfc1_repeat_expansion_pathogenicity",
+  "upstream_id": "ont_rfc1_repeat_expansion_pathogenicity",
+  "benchmark": "variantbench",
+  "upstream_repo": "latchbio/variantbench",
+  "upstream_commit": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+  "upstream_path": "evals/ont_rfc1_repeat_expansion_pathogenicity/eval.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "This is a long-read (Oxford Nanopore) whole-genome sequencing dataset from a single human individual, aligned to the GRCh38 reference genome, provided as read alignments over tandem repeat regions together with a tandem-repeat region catalog.\n\nBased on this individual's genotype at the RFC1 locus (chr4:39,348,424, intron 2 of RFC1), determine whether they are affected by, or a carrier for, the RFC1-associated neurological disorder (CANVAS / RFC1-spectrum disease).\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"n_pathogenic_expansion_alleles\": <int>, \"expanded_allele_g_fraction\": <float>}\n</EVAL_ANSWER>\n\nwhere n_pathogenic_expansion_alleles is the number of RFC1 alleles in this individual that carry a pathogenic (disease-causing) repeat expansion, and expanded_allele_g_fraction is the fraction of guanine (G) bases in the repeat tract of the expanded (longer) RFC1 allele.",
+  "data_node": [
+    "latch://251839413.node",
+    "latch://251839411.node",
+    "latch://251294251.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://251839413.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "251839413/rfc1_reads.bam",
+      "target_path": "rfc1_reads.bam",
+      "size_bytes": 1288855,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://251839411.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "251839411/rfc1_reads.bam.bai",
+      "target_path": "rfc1_reads.bam.bai",
+      "size_bytes": 40104,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://251294251.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "251294251/region_annotations.bed.gz",
+      "target_path": "region_annotations.bed.gz",
+      "size_bytes": 102817540,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "numeric_tolerance",
+    "config": {
+      "tolerances": {
+        "expanded_allele_g_fraction": {
+          "type": "absolute",
+          "value": 0.1
+        },
+        "n_pathogenic_expansion_alleles": {
+          "type": "absolute",
+          "value": 0
+        }
+      },
+      "ground_truth": {
+        "expanded_allele_g_fraction": 0.2,
+        "n_pathogenic_expansion_alleles": 0
+      }
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": "ont",
+    "task": "repeat_expansions",
+    "assay": "long_read_WGS",
+    "eval_type": "scientific",
+    "time_horizon": "small"
+  },
+  "notes": "This eval tests whether the agent can determine RFC1 pathogenicity from motif identity and zygosity, correctly identifying the expanded allele as benign AAAAG rather than pathogenic AAGGG/ACAGG. Agents commonly over-call pathogenicity from repeat size or because they do not adjust for artifacts in strand-biased G-rich Nanopore sequencing reads. The pathogenic-allele count is exactly 0, and the G-fraction tolerance of 0.20 ±0.10 allows quality-aware AAAAG estimates while excluding artifact-driven values of approximately 0.39–0.61."
+}

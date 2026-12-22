@@ -1,0 +1,90 @@
+{
+  "id": "variantbench__fine_mapping_effector_gene_prioritization",
+  "upstream_id": "fine_mapping_effector_gene_prioritization",
+  "benchmark": "variantbench",
+  "upstream_repo": "latchbio/variantbench",
+  "upstream_commit": "96a26565d7ff08961a2bbdd1061cd5957a9b3692",
+  "upstream_path": "evals/fine_mapping_effector_gene_prioritization/eval.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "multiple_choice",
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "You are given three tables for a chr22 disease-associated locus: (1) the genes trans-regulated by the locus with their effect estimates; (2) the variants in the 95% credible set for the locus signal, each annotated with its functional consequence, the gene it falls in, and (where coding) SIFT and PolyPhen predictions; (3) the cis association of the gene physically spanning the credible set with its own expression across the surrounding region.\n\nNominate the causal (effector) gene at this locus and the variant class most likely to mediate its effect.\n\nReport the number of protein-altering variants in the credible set, and your interpretation.\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"n_protein_altering_variants_in_credible_set\": <int>, \"answer\": \"<letter>\"}\n</EVAL_ANSWER>\n\nwhere <letter> is one of A, B, C, D, E, F:\nA. The effector is the gene spanning the credible set, acting through the intronic lead variant's regulation of that gene's own expression (a cis-expression mechanism).\nB. The effector is the gene spanning the credible set, acting through a protein-altering (missense) variant in the credible set, even though that variant is computationally predicted benign and the gene has no detectable cis-eQTL.\nC. The effector is whichever gene at the locus has the strongest cis-eQTL, following standard locus-to-gene expression prioritisation.\nD. No coding causal mechanism is supported, because protein-altering variants in the credible set are predicted benign, so the effector must act non-coding.\nE. The effector is the gene physically closest to the lead variant, by proximity.\nF. The effector is the most strongly trans-associated gene, since it carries the strongest association at the locus.",
+  "data_node": [
+    "latch://254805788.node",
+    "latch://254805786.node",
+    "latch://254805790.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://254805788.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "254805788/cis_eqtl_scan_locus_gene.csv",
+      "target_path": "cis_eqtl_scan_locus_gene.csv",
+      "size_bytes": 570462,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://254805786.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "254805786/trans_target_genes.csv",
+      "target_path": "trans_target_genes.csv",
+      "size_bytes": 1823,
+      "sha256": ""
+    },
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://254805790.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "254805790/cs_variant_annotations.csv",
+      "target_path": "cs_variant_annotations.csv",
+      "size_bytes": 642,
+      "sha256": ""
+    }
+  ],
+  "grader": null,
+  "graders": [
+    {
+      "type": "numeric_tolerance",
+      "config": {
+        "tolerances": {
+          "n_protein_altering_variants_in_credible_set": {
+            "type": "absolute",
+            "value": 0
+          }
+        },
+        "ground_truth": {
+          "n_protein_altering_variants_in_credible_set": 1
+        }
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "config": {
+        "correct_answer": "B"
+      }
+    }
+  ],
+  "scoring": null,
+  "metadata": {
+    "kit": "illumina_wgs",
+    "task": "fine_mapping",
+    "assay": "short_read_WGS",
+    "eval_type": "scientific",
+    "time_horizon": "small"
+  },
+  "notes": "This eval tests whether the agent can integrate coding, cis-regulatory, trans-expression, and biological evidence to nominate USP18 as an effector gene through a benign-predicted missense variant despite the absence of a USP18 cis-eQTL. Agents commonly over-weight the importance of various individual predictors: cis-eQTL, nearest-gene, top-trans-gene, or variant-effect-predictor heuristics. Many either miss USP18 or dismiss the coding mechanism. The protein-altering-variant count must equal 1 and the answer must be option B."
+}

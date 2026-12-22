@@ -1,0 +1,11 @@
+LatchBioBench
+Copyright (c) 2026 retroam
+
+This project incorporates and adapts evaluation definitions, prompts, multistep
+submission helpers, and deterministic grader implementations from LatchBio's
+open-source repositories (https://github.com/latchbio) and latch-eval-tools
+(https://github.com/latchbio/latch-eval-tools), licensed under the Apache
+License, Version 2.0.
+
+Tier 1 public dataset mirrors are hosted on HuggingFace at
+https://huggingface.co/datasets/yxjia/latchbio-benchmarks-data.

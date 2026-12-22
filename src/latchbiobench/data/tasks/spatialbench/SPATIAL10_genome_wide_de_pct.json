@@ -1,0 +1,58 @@
+{
+  "id": "spatialbench__SPATIAL10_genome_wide_de_pct",
+  "upstream_id": "SPATIAL10_genome_wide_de_pct",
+  "benchmark": "spatialbench",
+  "upstream_repo": "latchbio/spatialbench",
+  "upstream_commit": "baa9841efc99fa03b2f9ec25684c8ec52a2245df",
+  "upstream_path": "example_evals/differential_expression/SPATIAL10_genome_wide_de_pct.json",
+  "tier": "tier1_json",
+  "format": "json_eval",
+  "is_multistep": false,
+  "uses_rubric": false,
+  "grader_types": [
+    "numeric_tolerance"
+  ],
+  "sandbox_profile": "tier1",
+  "workdir": "/home/agent",
+  "data_dir": "/home/agent",
+  "answer_file": "eval_answer.json",
+  "task": "You have a spatial ATAC-seq dataset (dBit-seq) from 8 human dorsal root ganglion donors (3 female, 5 male). The data contains 10,785 barcodes (4,271 female, 6,514 male) and 24,919 genes. \n\n\nTest all 24,919 genes for significant sex differences (p < 0.05, two-sided) between female and male. Report the percentage of genes that are significantly differentially expressed (0 to 100).\n\nReturn EXACTLY:\n\n<EVAL_ANSWER>\n{\"pct_de\": <float>}\n</EVAL_ANSWER>",
+  "data_node": [
+    "latch://193707300.node"
+  ],
+  "data_files": [
+    {
+      "source": "huggingface",
+      "latch_uri": "latch://193707300.node",
+      "repo_id": "yxjia/latchbio-benchmarks-data",
+      "revision": "15b4c624a27e2a73bb70e07364790ba3677d2ed9",
+      "rfilename": "193707300/192758735_price_dBit_seq_post_harmony_stripped.h5ad",
+      "target_path": "192758735_price_dBit_seq_post_harmony_stripped.h5ad",
+      "size_bytes": 9631013975,
+      "sha256": ""
+    }
+  ],
+  "grader": {
+    "type": "numeric_tolerance",
+    "config": {
+      "tolerances": {
+        "pct_de": {
+          "type": "absolute",
+          "value": 8
+        }
+      },
+      "ground_truth": {
+        "pct_de": 1.2
+      }
+    }
+  },
+  "graders": null,
+  "scoring": null,
+  "metadata": {
+    "kit": "atlasxomics",
+    "task": "differential_expression",
+    "eval_type": "scientific",
+    "time_horizon": "long"
+  },
+  "notes": "1. WHAT ARE YOU TESTING?\nWhether the agent uses pseudo-bulk aggregation per donor for genome-wide sex comparisons. The trap is barcode-level testing which inflates significance to ~91% of the genome.\n\n2. KEY IMPLEMENTATION DETAILS\n- Barcode-level: ~90.6% of genes significant (from 500-gene sample: 453/500)\n- Pseudo-bulk t-test (3F vs 5M donor means): ~1.2% significant (6/500)\n- Paper reports ~30.6% with DESeq2 pseudo-bulk + FDR\n- Tolerance ±8% accepts 0-9.2% (any method recognizing pseudo-replication)\n\n3. GROUND TRUTH: pct_de = 1.2\n\n4. BIOLOGICAL CONTEXT\n91% DE is biologically absurd. 1-30% is plausible depending on statistical framework."
+}

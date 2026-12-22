@@ -1,0 +1,9 @@
+services:
+  default:
+    image: public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:metagenomics_bench_v1-tree-c57d6b9a4795
+    platform: linux/amd64
+    working_dir: /workspace
+    init: true
+    command: tail -f /dev/null
+    cpus: 4.0
+    mem_limit: 16gb
