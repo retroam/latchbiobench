@@ -56,6 +56,7 @@
               "pass_threshold": 0.5
             },
             "answer_field": "advancing_broad_ids",
+            "expected_count": 10,
             "ground_truth_labels": [
               "BRD-K62627508-001-01-5",
               "BRD-K79584249-001-01-3",

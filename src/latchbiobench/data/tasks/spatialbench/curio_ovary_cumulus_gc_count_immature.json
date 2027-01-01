@@ -38,7 +38,8 @@
       "tolerances": {
         "cumulus_count": {
           "type": "absolute",
-          "value": 100
+          "value": 100,
+          "min_value": 0
         },
         "distinction_answer": {
           "type": "absolute",

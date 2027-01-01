@@ -3,7 +3,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    working_dir: /home/agent
     init: true
+    network_mode: none
     command: tail -f /dev/null
     cpus: 4.0
     mem_limit: 16gb
+
+x-modal:
+  timeout: 3600
+  block_network: true

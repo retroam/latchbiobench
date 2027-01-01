@@ -1,0 +1,140 @@
+# Default per-task LLM review rubric for LatchBioBench (Inspect AI / inspect_evals).
+#
+# Modeled on Terminal-Bench / Harbor's `harbor check` implementation rubric
+# (`task-implementation.toml`), adapted for Inspect Eval task definitions,
+# structured JSON graders, LLM rubrics, multistep workflows, and offline
+# network-isolated Docker sandboxes.
+
+[rubric]
+name = "inspect_eval_task_review"
+version = "1.0"
+description = """
+Pre-human LLM quality review rubric for LatchBioBench Inspect AI tasks,
+combining Terminal-Bench/Harbor task-implementation checks with
+inspect_evals validity and reproducibility standards.
+"""
+default_mode = "batch"
+
+[[criterion]]
+id = "behavior_in_task_description"
+title = "Behavior in task description"
+severity = "critical"
+description = """
+Every required output field, JSON key/nesting structure, allowed categorical value,
+unit, sign/indexing convention, rounding/precision requirement, and substantive
+methodological rule checked by the task's grader specification is explicitly and
+unambiguously specified in the rendered Inspect sample prompt (or multistep step
+instructions). Note that scientific benchmarks intentionally withhold hidden numeric
+tolerance windows and rubric passing thresholds (such as `passing_reward_threshold`)
+from the task prompt to prevent gaming; do NOT fail a task solely because numeric
+tolerance widths or `passing_reward_threshold` are not disclosed in the prompt. Still
+fail when required output keys, units, sign/indexing conventions, allowed categorical
+options, or hidden methodological/domain rules are missing from the prompt.
+"""
+
+[[criterion]]
+id = "behavior_in_grader"
+title = "Behavior in grader"
+severity = "critical"
+description = """
+Every substantive output or analytical deliverable requested in the task prompt is
+actually checked by the grader specification (`grader` or `graders[]`), with matching
+field names, types, and step scoping. In quantitative scientific benchmarks, grading
+the computed numerical or categorical answers that result from a required analysis is
+valid even if intermediate script steps are not separately inspected. Still fail if
+explicitly requested output fields or report deliverables go ungraded, or if grader
+field names, types, or step scopes mismatch the schema shown in the prompt.
+"""
+
+[[criterion]]
+id = "grader_validity_and_calibration"
+title = "Grader validity and calibration"
+severity = "critical"
+description = """
+The grader configuration (numeric tolerances/ranges, Jaccard/F1/Spearman thresholds,
+predicate logic, composite pass rules, or LLM rubric weights and passing thresholds)
+is scientifically sound, internally consistent, and well-calibrated — neither so loose
+that naive/wrong answers trivially pass nor so brittle that valid scientific solutions
+unfairly fail. When author notes are present, verify that tolerances and ground truth
+match the documented rationale.
+"""
+
+[[criterion]]
+id = "anti_cheating_and_leakage"
+title = "Anti-cheating and leakage prevention"
+severity = "critical"
+description = """
+The task prompt, data filenames/URIs, sandbox configuration, and multistep release
+schedule do not leak ground-truth answers, canary strings, or future-step data, and do
+not expose obvious reward-hacking shortcuts (such as trivial format/range exploits,
+hardcoded hints, or reliance on outbound internet access despite `network_mode: none`).
+"""
+
+[[criterion]]
+id = "self_contained_offline_solvability"
+title = "Self-contained offline solvability"
+severity = "critical"
+description = """
+Given only the provisioned local data files and the specified sandbox environment
+running with no outbound network access (`network_mode: none`), a competent agent has
+all files, identifiers, and instructions needed to solve the task without hitting
+missing local paths, unresolved `latch://` URIs, or undocumented external APIs.
+"""
+
+[[criterion]]
+id = "rubric_judge_clarity"
+title = "LLM rubric judge clarity"
+severity = "major"
+applicable_when = "uses_rubric"
+description = """
+For tasks that use an LLM rubric grader: every positive (`score_delta > 0`) and penalty
+(`score_delta < 0`) criterion is clear, objective, non-contradictory, and judgeable
+solely from the agent's submitted answer text (within any `truncation_length` cap)
+without requiring hidden author context. Return `not_applicable` if the task does not
+use an LLM rubric grader.
+"""
+
+[[criterion]]
+id = "multistep_isolation_and_flow"
+title = "Multistep isolation and flow"
+severity = "major"
+applicable_when = "is_multistep"
+description = """
+For multistep tasks: each step clearly specifies which `submit_answer` fields to submit,
+earlier steps can be solved using only data released up to that step, later steps build
+coherently without leaking future answers backward, and `steps_applied` / `step_<k>`
+grader references align with the step where each field is requested. Return
+`not_applicable` for single-step tasks.
+"""
+
+[[criterion]]
+id = "prompt_and_harness_hygiene"
+title = "Prompt and Inspect harness hygiene"
+severity = "minor"
+description = """
+The rendered Inspect sample prompt is clean, coherent, and free of contradictory
+completion instructions (such as leftover mini-swe-agent `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`
+boilerplate when targeting other harnesses, conflicting answer filenames, or garbled
+formatting).
+"""
+
+[[criterion]]
+id = "scientific_and_upstream_fidelity"
+title = "Scientific and upstream benchmark fidelity"
+severity = "major"
+description = """
+The task represents a substantive, realistic bioinformatics or clinical/scientific
+analysis problem faithful to its pinned upstream LatchBio benchmark (`upstream_repo`,
+`upstream_commit`), with coherent metadata and no obvious conversion bugs between the
+upstream task and its normalized Inspect task JSON.
+"""
+
+[[criterion]]
+id = "resource_and_timeout_feasibility"
+title = "Resource and timeout feasibility"
+severity = "minor"
+description = """
+The task's data footprint, computational workload, and sandbox profile are compatible
+with Inspect execution and the benchmark's timeout/provisioning budgets, with no
+unflagged extreme memory/disk traps or obviously mismatched sandbox profiles.
+"""

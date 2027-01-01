@@ -75,8 +75,7 @@ def _top_weights(values: list[float], k: int, higher: bool) -> tuple[list[int], 
     tied = values.count(cutoff)
     remaining = k - sum(better)
     weights = [
-        remaining if v == cutoff else tied * int(b)
-        for v, b in zip(values, better, strict=True)
+        remaining if v == cutoff else tied * int(b) for v, b in zip(values, better, strict=True)
     ]
     return weights, tied
 
@@ -111,9 +110,7 @@ class RankingGrader(BinaryGrader):
             score=0.0,
         )
 
-    def evaluate_answer(
-        self, agent_answer: dict[str, Any], config: dict[str, Any]
-    ) -> GraderResult:
+    def evaluate_answer(self, agent_answer: dict[str, Any], config: dict[str, Any]) -> GraderResult:
         if not isinstance(config, dict):
             return configuration_error_result(
                 agent_answer, self.grader_name, "config must be an object"
@@ -173,17 +170,58 @@ class RankingGrader(BinaryGrader):
         fraction = scoring.get("top_fraction")
         direction = scoring.get("direction")
 
+        if pass_threshold is not None and not is_finite_number(pass_threshold):
+            return configuration_error_result(
+                agent_answer,
+                self.grader_name,
+                "scoring.pass_threshold must be a finite number",
+            )
         if not is_finite_number(margin) or float(margin) < 0:
             return configuration_error_result(
                 agent_answer,
                 self.grader_name,
                 "scoring.margin must be a non-negative number",
             )
+        if metric == "recall_at_fraction":
+            if not is_finite_number(fraction) or not 0.0 < float(fraction) <= 1.0:
+                return configuration_error_result(
+                    agent_answer,
+                    self.grader_name,
+                    "scoring.top_fraction must be a finite number in (0, 1]",
+                )
+            if direction not in ("higher", "lower"):
+                return configuration_error_result(
+                    agent_answer,
+                    self.grader_name,
+                    f"scoring.direction must be 'higher' or 'lower', got {direction!r}",
+                )
+        if (
+            baseline_predictions is not None
+            and metric == "spearman"
+            and len({float(v) for v in baseline_predictions.values()}) < 2
+        ):
+            return configuration_error_result(
+                agent_answer,
+                self.grader_name,
+                "baseline_predictions values are all identical",
+            )
 
         allow_extra_ids = config.get("allow_extra_ids", False)
         if not isinstance(allow_extra_ids, bool):
             return configuration_error_result(
                 agent_answer, self.grader_name, "allow_extra_ids must be a boolean"
+            )
+
+        required_total_count = config.get("required_total_count")
+        if required_total_count is not None and (
+            isinstance(required_total_count, bool)
+            or not isinstance(required_total_count, int)
+            or required_total_count < len(ground_truth)
+        ):
+            return configuration_error_result(
+                agent_answer,
+                self.grader_name,
+                "required_total_count must be an integer >= len(ground_truth)",
             )
 
         answer_field = config.get("answer_field", "predictions")
@@ -209,6 +247,16 @@ class RankingGrader(BinaryGrader):
                     agent_answer,
                     f"agent_answer.{answer_field} must be a non-empty object",
                 )
+            if required_total_count is not None:
+                full_err = _validate_value_map(predicted, f"agent_answer.{answer_field}")
+                if full_err is not None:
+                    return self._answer_failure(agent_answer, full_err)
+                if len(predicted) != required_total_count:
+                    return self._answer_failure(
+                        agent_answer,
+                        f"{answer_field} must cover all {required_total_count} candidates, "
+                        f"got {len(predicted)}",
+                    )
             missing = sorted(set(ground_truth) - set(predicted))
             if missing:
                 return self._answer_failure(
@@ -259,10 +307,22 @@ class RankingGrader(BinaryGrader):
 
         baseline_spearman: float | None = None
         if baseline_predictions is not None:
-            baseline_spearman = _spearman(
-                baseline_predictions, ground_truth, candidate_ids
-            )
-            threshold = baseline_spearman + float(margin)
+            raw_baseline_spearman = _spearman(baseline_predictions, ground_truth, candidate_ids)
+            baseline_spearman = None if math.isnan(raw_baseline_spearman) else raw_baseline_spearman
+            if metric == "recall_at_fraction":
+                assert is_finite_number(fraction)
+                assert isinstance(direction, str)
+                baseline_value, _ = _recall_at_fraction(
+                    baseline_predictions,
+                    ground_truth,
+                    candidate_ids,
+                    float(fraction),
+                    direction,
+                )
+            else:
+                assert baseline_spearman is not None
+                baseline_value = baseline_spearman
+            threshold = baseline_value + float(margin)
             passed = value > threshold
             comparator = ">"
         elif pass_threshold is not None:

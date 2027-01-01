@@ -28,11 +28,17 @@ dist/
 # Eval / run output
 logs/
 
+# Local blog drafts and pre-human review report artefacts
+blog/
+review_report*.md
+review_report*.json
+
 # Agent artefacts: only the Scout scanners are tracked, never their outputs
 agent_artefacts/*
 !agent_artefacts/trajectory_analysis/
 agent_artefacts/trajectory_analysis/*
 !agent_artefacts/trajectory_analysis/inspect_scout/
+!agent_artefacts/trajectory_analysis/latchbiobench/
 agent_artefacts/trajectory_analysis/inspect_scout/scout_results/
 agent_artefacts/trajectory_analysis/inspect_scout/logs/
 agent_artefacts/trajectory_analysis/inspect_scout/__pycache__/

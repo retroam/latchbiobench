@@ -13,6 +13,7 @@ requires-python = ">=3.12"
 dependencies = [
     "inspect_ai>=0.3.262",
     "inspect-evals-utils[huggingface]==0.3.0",
+    "inspect-sandboxes>=0.6.2",
 ]
 
 [project.optional-dependencies]
@@ -26,10 +27,14 @@ Issues = "https://github.com/retroam/latchbiobench/issues"
 [project.entry-points.inspect_ai]
 latchbiobench = "latchbiobench"
 
+[project.scripts]
+latchbiobench = "latchbiobench.cli:main"
+
 [dependency-groups]
 dev = [
     "anthropic>=2.0", # with openai, the SDKs behind the `--model` commands in the READMEs
     "basedpyright>=1.40",
+    "docent>=0.1.88",
     "inspect-evals-lint==0.13.0",
     "inspect-scout>=0.6.2", # used by agent_artefacts/trajectory_analysis/inspect_scout/
     "openai>=3.4",
@@ -54,6 +59,7 @@ include = ["latchbiobench*"] # examples/ stays out of the wheel
     "docker/tier1/*",
     "docker/harbor/*.py",
     "docker/harbor/*/*",
+    "rubrics/*.toml",
 ]
 
 # Layout preset: multi-eval (tests/<package>/, src/<package>/README.md) or

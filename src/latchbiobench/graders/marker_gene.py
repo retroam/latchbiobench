@@ -97,7 +97,12 @@ class MarkerGenePrecisionRecallGrader(BinaryGrader):
                 "Marker Gene Precision/Recall",
                 f"pass_thresholds must be an object, got {type(thresholds).__name__}",
             )
-        for key in ("precision_at_k", "recall_at_k", "min_recall_per_celltype"):
+        for key in (
+            "precision_at_k",
+            "recall_at_k",
+            "min_precision_per_celltype",
+            "min_recall_per_celltype",
+        ):
             if key in thresholds:
                 err = _validate_fraction(thresholds[key], f"scoring.pass_thresholds.{key}")
                 if err is not None:
@@ -171,6 +176,9 @@ class MarkerGenePrecisionRecallGrader(BinaryGrader):
         agent_answer: dict[str, Any],
         expected_count: int | None,
     ) -> GraderResult:
+        min_precision = float(
+            thresholds.get("min_precision_per_celltype", thresholds.get("precision_at_k", 0.50))
+        )
         min_recall = float(
             thresholds.get("min_recall_per_celltype", thresholds.get("recall_at_k", 0.50))
         )
@@ -183,24 +191,41 @@ class MarkerGenePrecisionRecallGrader(BinaryGrader):
             if not isinstance(predicted_genes, list) or any(
                 not isinstance(g, str) or g.strip() == "" for g in predicted_genes
             ):
-                celltype_results[celltype] = {"pass": False, "recall": 0.0}
+                celltype_results[celltype] = {
+                    "pass": False,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "precision_pass": False,
+                    "recall_pass": False,
+                }
                 continue
             normalized_predicted = [g.lower() for g in predicted_genes]
             cardinality = check_list_cardinality(normalized_predicted, expected_count)
+            k = (
+                cardinality.expected_count
+                if cardinality.expected_count is not None
+                else len(predicted_genes)
+            )
             scored = (
-                normalized_predicted[: cardinality.expected_count]
+                normalized_predicted[:k]
                 if cardinality.expected_count is not None
                 else normalized_predicted
             )
             canonical_set = {g.lower() for g in canonical_genes}
             tp = canonical_set & set(scored)
+            precision = len(tp) / k if k > 0 else 0.0
             recall = len(tp) / len(canonical_set) if canonical_set else 1.0
-            ok = recall >= min_recall and cardinality.passed
+            precision_pass = precision >= min_precision
+            recall_pass = recall >= min_recall
+            ok = precision_pass and recall_pass and cardinality.passed
             if ok:
                 celltypes_passing += 1
             celltype_results[celltype] = {
                 "pass": ok,
+                "precision": precision,
                 "recall": recall,
+                "precision_pass": precision_pass,
+                "recall_pass": recall_pass,
                 "true_positives": sorted(tp),
             }
 
@@ -211,6 +236,8 @@ class MarkerGenePrecisionRecallGrader(BinaryGrader):
                 "celltypes_passing": celltypes_passing,
                 "total_celltypes": len(canonical_markers),
                 "min_celltypes_passing": min_celltypes_passing,
+                "min_precision_per_celltype": min_precision,
+                "min_recall_per_celltype": min_recall,
                 "per_celltype": celltype_results,
                 "answer_field_used": answer_field,
             },

@@ -1,0 +1,78 @@
+# Repo-level Inspect Evals submission readiness rubric for LatchBioBench.
+#
+# Modeled on UKGovernmentBEIS/inspect_evals `EVALUATION_CHECKLIST.md`,
+# `BEST_PRACTICES.md`, and `register/README.md`, runnable via
+# `latchbiobench check --submission` before human review / PR submission.
+
+[rubric]
+name = "inspect_eval_submission_review"
+version = "1.0"
+description = """
+Pre-human LLM review rubric checking package-level inspect_evals submission
+readiness (metadata, scoring rigor, sandbox isolation, documentation, and
+licensing/attribution).
+"""
+default_mode = "batch"
+
+[[criterion]]
+id = "eval_metadata_and_versioning"
+title = "eval.yaml metadata and task versioning"
+severity = "critical"
+description = """
+`eval.yaml` defines valid title, description, group, contributors, version, tasks, and
+sample counts matching the actual dataset, and the `@task` function wires `version` from
+`eval.yaml` and documents version changes cleanly.
+"""
+
+[[criterion]]
+id = "scorer_and_error_handling"
+title = "Scorer rigor and failure surfacing"
+severity = "critical"
+description = """
+The Inspect scorer uses standard `CORRECT`/`INCORRECT` score constants, reads answers
+from tamper-resistant sources (e.g. frozen evaluator store for multistep tasks), does
+not silently convert grader/judge infrastructure failures or unparseable LLM verdicts
+into normal scores, and never grades with the model under test by accident.
+"""
+
+[[criterion]]
+id = "sandbox_and_provisioning_isolation"
+title = "Sandbox isolation and data provisioning"
+severity = "critical"
+description = """
+Docker Compose profiles enforce network isolation (`network_mode: none`) without unsafe
+host mounts or elevated privileges, raw dataset binaries are kept out of git and
+provisioned on the trusted host with verification, and data download time is budgeted
+separately from the agent working time limit.
+"""
+
+[[criterion]]
+id = "inspect_best_practices_and_prompts"
+title = "Inspect components, parameters, and harness prompts"
+severity = "major"
+description = """
+The benchmark uses native Inspect components (`Task`, `Sample`, `MemoryDataset`,
+`@scorer`, `@solver`, `get_model(role="grader")`), exposes clean typed task parameters
+with seeded shuffling, fails fast when required rubric judges are unconfigured, and
+tailors completion instructions cleanly to supported agent harnesses.
+"""
+
+[[criterion]]
+id = "documentation_and_deviations"
+title = "README documentation and deviations transparency"
+severity = "major"
+description = """
+`README.md` clearly documents runnable quick-start commands (including deterministic
+and rubric-enabled invocations), dataset composition, scoring semantics, and any
+deviations from upstream LatchBio benchmarks along with their expected effect on scores.
+"""
+
+[[criterion]]
+id = "licensing_and_attribution"
+title = "Licensing and upstream attribution"
+severity = "major"
+description = """
+Upstream adapted code (such as deterministic graders adapted from `latch-eval-tools`)
+carries explicit source/license attribution headers and a matching entry in the root
+`NOTICE` file, and dataset/repo provenance is pinned by commit SHA or release tag.
+"""

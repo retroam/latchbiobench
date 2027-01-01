@@ -41,10 +41,36 @@ ALREADY_RECORDED = "Already recorded; only the first submission counts."
 EMPTY = "Nothing to record: every field is empty."
 UNKNOWN_FIELD = "Unknown answer field {field!r}; the fields for this problem are {fields}."
 NO_STEP = "No step is open; wait for the next prompt."
+CORRUPTED_STORE = "Answer store is corrupted; cannot record submission."
+
+
+def _has_recorded_submission(entry: object) -> bool:
+    """Return True when ``entry`` represents a non-empty recorded step submission."""
+    if not isinstance(entry, dict):
+        return False
+    return any(
+        v is not None and (not isinstance(v, str) or bool(v.strip())) for v in entry.values()
+    )
+
+
+def _load_answers(path: Path) -> dict[str, object] | None:
+    """Load the step-keyed answers JSON object, or return None if corrupted."""
+    if not path.exists():
+        return {}
+    raw_text = path.read_text(encoding="utf-8").strip()
+    if not raw_text:
+        return {}
+    try:
+        parsed = json.loads(raw_text)
+    except ValueError:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    return parsed
 
 
 def answer_fields() -> list[str]:
-    return list(json.loads(CONFIG_PATH.read_text())["answer_fields"])
+    return list(json.loads(CONFIG_PATH.read_text(encoding="utf-8"))["answer_fields"])
 
 
 def shorthand_fields() -> list[str]:
@@ -57,7 +83,7 @@ def shorthand_fields() -> list[str]:
 
 def current_step() -> int | None:
     try:
-        return int((STATE_DIR / "current_step").read_text().strip())
+        return int((STATE_DIR / "current_step").read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return None
 
@@ -81,16 +107,18 @@ def record(body: dict[str, str]) -> dict:
         }
     answer = {f: (None if body.get(f) is None else str(body[f]).strip() or None) for f in fields}
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with open(STATE_DIR / ".lock", "w") as lock:
+    with open(STATE_DIR / ".lock", "w", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         step = current_step()
         if step is None:
             status, message = "no_step", NO_STEP
         else:
             path = STATE_DIR / "eval_answer.json"
-            answers = json.loads(path.read_text()) if path.exists() else {}
+            answers = _load_answers(path)
             key = f"step_{step}"
-            if answers.get(key) is not None:
+            if answers is None:
+                status, message = "corrupted", CORRUPTED_STORE
+            elif _has_recorded_submission(answers.get(key)):
                 status, message = "already_recorded", ALREADY_RECORDED
             elif all(v is None for v in answer.values()):
                 status, message = "empty", EMPTY

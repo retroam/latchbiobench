@@ -38,7 +38,8 @@
       "tolerances": {
         "pct_doublets": {
           "type": "absolute",
-          "value": 2
+          "value": 2,
+          "min_value": 0
         }
       },
       "ground_truth": {

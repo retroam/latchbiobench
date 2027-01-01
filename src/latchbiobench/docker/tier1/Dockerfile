@@ -44,9 +44,9 @@ RUN pip install --no-cache-dir \
     pysam==0.22.1 \
     openpyxl==3.1.5 \
     pillow==11.1.0 \
-    matplotlib \
-    seaborn \
-    huggingface_hub>=0.28.0
+    matplotlib==3.9.4 \
+    seaborn==0.13.2 \
+    huggingface_hub==0.29.3
 
 RUN useradd -m -s /bin/bash agent
 USER agent

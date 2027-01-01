@@ -4,7 +4,7 @@ description: |
 group: Coding
 contributors:
   - retroam
-version: "1-A"
+version: "2-C"
 tasks:
   - name: latchbiobench
     dataset_samples: 59

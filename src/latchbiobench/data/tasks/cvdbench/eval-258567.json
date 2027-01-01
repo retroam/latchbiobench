@@ -3079,7 +3079,8 @@
                     "tolerances": {
                       "step_3.p_progression_count_a": {
                         "type": "absolute",
-                        "value": 0.5
+                        "value": 0.5,
+                        "min_value": 0
                       }
                     },
                     "ground_truth": {

@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
-import logging
 from collections.abc import Sequence
 from importlib import import_module
 from typing import Any, Literal, Protocol, cast
 
 from inspect_ai import Task, task
 from inspect_ai.agent import Agent, AgentPrompt, react
-from inspect_ai.model import Model
+from inspect_ai.dataset import MemoryDataset
+from inspect_ai.model import Model, model_roles
 from inspect_ai.scorer import Scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 from inspect_ai.tool import bash
@@ -23,27 +23,30 @@ from latchbiobench.dataset import (
     LatchBioBenchmark,
     LatchBioTier,
     load_latchbiobench_dataset,
+    resolve_sandbox_spec,
 )
 from latchbiobench.multistep import (
     DEFAULT_DOWNLOAD_TIMEOUT,
     multistep_aware_solver,
     setup_sample_data,
 )
-from latchbiobench.prompts import SYSTEM_PROMPT
+from latchbiobench.prompts import (
+    SUPPORTED_AGENTS,
+    SYSTEM_PROMPT,
+    LatchBioAgent,
+    strip_upstream_completion_signal,
+)
 from latchbiobench.scorer import latchbiobench_scorer
-
-logger = logging.getLogger(__name__)
 
 EVAL_VERSION = load_eval_version(__file__)
 
 DEFAULT_TOOL_TIMEOUT = 300
 DEFAULT_TASK_TIMEOUT = 1800
+SandboxProvider = Literal["docker", "modal"]
 DEFAULT_SANDBOX: SandboxEnvironmentType = (
     "docker",
     str(get_sandbox_compose_path("tier1")),
 )
-
-LatchBioAgent = Literal["minisweagent", "claudecode", "openaicodex", "react"]
 
 
 class _InspectSweModule(Protocol):
@@ -77,7 +80,10 @@ def _fallback_solver(tool_timeout: int = DEFAULT_TOOL_TIMEOUT) -> Agent:
     )
 
 
-def _make_agent(agent: LatchBioAgent, tool_timeout: int = DEFAULT_TOOL_TIMEOUT) -> Agent:
+def _make_agent(
+    agent: LatchBioAgent,
+    tool_timeout: int = DEFAULT_TOOL_TIMEOUT,
+) -> Agent | Solver:
     if agent == "react":
         return _fallback_solver(tool_timeout)
     inspect_swe = _load_inspect_swe()
@@ -91,33 +97,60 @@ def _make_agent(agent: LatchBioAgent, tool_timeout: int = DEFAULT_TOOL_TIMEOUT) 
         return inspect_swe.claude_code()
     if agent == "openaicodex":
         return inspect_swe.codex_cli()
-    raise ValueError(
-        f"Unknown agent {agent!r}. Choose from: minisweagent, claudecode, openaicodex, react"
-    )
+    supported = ", ".join(SUPPORTED_AGENTS)
+    raise ValueError(f"Unknown agent {agent!r}. Choose from: {supported}")
+
+
+def _resolve_effective_agent(agent: LatchBioAgent) -> LatchBioAgent:
+    if agent not in SUPPORTED_AGENTS:
+        supported = ", ".join(SUPPORTED_AGENTS)
+        raise ValueError(f"Unknown agent {agent!r}. Choose from: {supported}")
+    return agent
 
 
 def _resolve_solver(
-    agent: LatchBioAgent | None,
+    agent: LatchBioAgent,
     custom_solver: Agent | Solver | None,
     tool_timeout: int,
-) -> Agent | Solver:
+) -> tuple[Agent | Solver, LatchBioAgent | None]:
     if custom_solver is not None:
-        return custom_solver
-    if agent is not None:
-        return _make_agent(agent, tool_timeout)
-    try:
-        return _make_agent("minisweagent", tool_timeout)
-    except ImportError as exc:
-        logger.info(
-            "mini_swe_agent unavailable (%s); falling back to Inspect react() solver.",
-            exc,
-        )
-        return _fallback_solver(tool_timeout)
+        return custom_solver, None
+    effective_agent = _resolve_effective_agent(agent)
+    return _make_agent(effective_agent, tool_timeout), effective_agent
+
+
+def _preflight_rubric_judge(
+    dataset: MemoryDataset,
+    *,
+    scorer: Scorer | None,
+    rubric_model: Model | str | None,
+) -> None:
+    """Fail fast before running samples if selected rubric tasks lack a judge."""
+    if scorer is not None:
+        return
+    if not any(bool(sample.metadata and sample.metadata.get("uses_rubric")) for sample in dataset):
+        return
+    if isinstance(rubric_model, Model):
+        return
+    if isinstance(rubric_model, str):
+        if not rubric_model.strip():
+            raise ValueError(
+                "rubric_model must be a non-empty '<provider/model>' string or Model instance."
+            )
+        return
+    if model_roles().get("grader") is not None:
+        return
+    raise ValueError(
+        "Selected LatchBioBench samples include LLM-rubric tasks, which require a judge "
+        "model. Pass `--model-role grader=<provider/model>` or "
+        "`-T rubric_model=<provider/model>`, or run only deterministic tasks with "
+        "`-T include_rubric=false`."
+    )
 
 
 @task
 def latchbiobench(
-    agent: LatchBioAgent | None = None,
+    agent: LatchBioAgent = "react",
     solver: Agent | Solver | None = None,
     scorer: Scorer | None = None,
     benchmarks: LatchBioBenchmark | str | Sequence[LatchBioBenchmark | str] | None = None,
@@ -125,23 +158,27 @@ def latchbiobench(
     include_rubric: bool = True,
     include_multistep: bool = True,
     include_large_files: bool = True,
+    max_data_size_mb: float | None = None,
     rubric_model: Model | str | None = None,
+    sandbox_provider: SandboxProvider = "docker",
     sandbox: SandboxEnvironmentType | None = None,
     shuffle: bool = True,
     seed: int = 42,
     message_limit: int | None = None,
     tool_timeout: int = DEFAULT_TOOL_TIMEOUT,
-    timeout: int = DEFAULT_TASK_TIMEOUT,
+    timeout: int | None = DEFAULT_TASK_TIMEOUT,
     download_timeout: int = DEFAULT_DOWNLOAD_TIMEOUT,
 ) -> Task:
     """Run the unified LatchBioBench evaluation (59 tasks across 13 benchmarks, excluding scBench).
 
     Args:
-        agent: Agent harness (``"minisweagent"``, ``"claudecode"``,
-            ``"openaicodex"``, or ``"react"``). Defaults to ``"minisweagent"``
-            when ``inspect-swe`` is installed, else ``"react"``.
+        agent: Agent harness (``"react"``, ``"minisweagent"``,
+            ``"claudecode"``, or ``"openaicodex"``). Defaults to Inspect's
+            native ``"react"`` solver. Named CLI harnesses require
+            ``inspect-swe``.
         solver: Custom solver override. When provided, ``agent`` is ignored.
-        scorer: Custom scorer override (defaults to ``latchbiobench_scorer()``).
+        scorer: Custom scorer override. Uses ``latchbiobench_scorer()`` when
+            ``None``.
         benchmarks: Optional sub-benchmark filter (name or list of names).
         tiers: Optional tier filter (``tier1_json``, ``tier2_deterministic``,
             ``tier2_rubric``, ``tier2_multistep``).
@@ -149,45 +186,92 @@ def latchbiobench(
             ``autoimmunitybench``, ``peptide_discovery_txbench``, ``cvdbench``).
         include_multistep: Include multistep sequential tasks
             (``peptide_discovery_txbench``, ``cvdbench``).
-        include_large_files: Include ``stibacterialbench__eval-240730`` (~4.9 GB
-            rejoined genomic FASTQs). Set ``False`` for lightweight smoke runs.
-        rubric_model: Optional judge model for rubric tasks (defaults to
-            Inspect's ``grader`` model role via ``--model-role grader=...``).
-        sandbox: Optional task-level sandbox override. When ``None`` (default),
-            each sample uses its benchmark-specific Docker Compose profile
-            (upstream LatchBio public ECR images for Harbor benchmarks, and the
-            unified Tier 1 Dockerfile for JSON benchmarks).
+        include_large_files: Include the split-file genomic task
+            ``stibacterialbench__eval-240730`` (~4.9 GB reassembled FASTQs).
+            Some single-file Tier 1 tasks exceed 9 GB regardless of this flag;
+            use ``max_data_size_mb`` to cap total download size for smoke runs.
+        max_data_size_mb: Optional maximum known or estimated task data download
+            size in decimal megabytes. Tasks exceeding this cap are excluded for
+            lightweight smoke runs.
+        rubric_model: Optional judge model for rubric tasks. When ``None``,
+            uses Inspect's ``grader`` model role via ``--model-role grader=...``.
+        sandbox_provider: Sandbox backend for per-benchmark compose files
+            (``"docker"`` or ``"modal"`` via ``inspect-sandboxes``).
+        sandbox: Optional task-level sandbox override. When ``None``, each
+            sample uses its benchmark-specific Docker Compose profile (upstream
+            LatchBio public ECR images for Harbor benchmarks, and the unified
+            Tier 1 Dockerfile for JSON benchmarks).
         shuffle: Whether to shuffle sample order.
         seed: Random seed when ``shuffle=True``.
         message_limit: Optional maximum messages per step/sample.
         tool_timeout: Timeout in seconds for bash tool calls (``react`` solver).
-        timeout: Task-level time limit in seconds.
-        download_timeout: Timeout in seconds for on-demand dataset provisioning.
+        timeout: Agent working-time limit in seconds, excluding data
+            provisioning time.
+        download_timeout: Separate timeout budget in seconds for on-demand
+            dataset provisioning.
     """
     use_per_benchmark_sandbox = sandbox is None
+    effective_agent: LatchBioAgent | None = (
+        None if solver is not None else _resolve_effective_agent(agent)
+    )
+
     dataset = load_latchbiobench_dataset(
         benchmarks=benchmarks,
         tiers=tiers,
         include_rubric=include_rubric,
         include_multistep=include_multistep,
         include_large_files=include_large_files,
+        max_data_size_mb=max_data_size_mb,
+        agent=effective_agent,
         use_per_benchmark_sandbox=use_per_benchmark_sandbox,
+        sandbox_provider=sandbox_provider,
         shuffle=shuffle,
         seed=seed,
     )
 
-    step_solver = _resolve_solver(agent, solver, tool_timeout)
+    if effective_agent != "minisweagent":
+        for sample in dataset:
+            if isinstance(sample.input, str):
+                sample.input = strip_upstream_completion_signal(sample.input)
+
+    _preflight_rubric_judge(
+        dataset,
+        scorer=scorer,
+        rubric_model=rubric_model,
+    )
+
+    step_solver: Agent | Solver = (
+        solver
+        if solver is not None
+        else _make_agent(
+            cast(LatchBioAgent, effective_agent),
+            tool_timeout,
+        )
+    )
+
+    outer_time_limit = timeout + download_timeout if timeout is not None else None
+    default_sbx: SandboxEnvironmentType = (
+        DEFAULT_SANDBOX
+        if sandbox_provider == "docker"
+        else resolve_sandbox_spec(
+            get_sandbox_compose_path("tier1"),
+            sandbox_provider=sandbox_provider,
+        )
+    )
 
     return Task(
         dataset=dataset,
         setup=setup_sample_data(download_timeout=download_timeout),
         solver=multistep_aware_solver(
-            step_solver, download_timeout=download_timeout
+            step_solver,
+            download_timeout=download_timeout,
+            agent=effective_agent,
         ),
         scorer=scorer or latchbiobench_scorer(rubric_model=rubric_model),
-        sandbox=sandbox if sandbox is not None else DEFAULT_SANDBOX,
+        sandbox=sandbox if sandbox is not None else default_sbx,
         message_limit=message_limit,
-        time_limit=timeout,
+        working_limit=timeout,
+        time_limit=outer_time_limit,
         version=EVAL_VERSION,
     )
 
@@ -265,7 +349,11 @@ def _populate_gold_from_spec(spec: dict[str, Any], out: dict[str, Any]) -> None:
         out[ans_field] = correct[0] if isinstance(correct, list) else correct
     elif gtype in ("label_set_jaccard", "jaccard_label_set"):
         ans_field = str(config.get("answer_field", "cell_types_predicted"))
-        out[ans_field] = list(config.get("ground_truth_labels", []))
+        labels = list(config.get("ground_truth_labels", []))
+        expected_count = config.get("expected_count")
+        if isinstance(expected_count, int) and expected_count > 0:
+            labels = labels[:expected_count]
+        out[ans_field] = labels
     elif gtype == "marker_gene_precision_recall":
         ans_field = str(config.get("answer_field", "top_marker_genes"))
         canonical = config.get("canonical_markers", config.get("ground_truth_labels", []))
@@ -276,7 +364,16 @@ def _populate_gold_from_spec(spec: dict[str, Any], out: dict[str, Any]) -> None:
             out[ans_field] = canonical
     elif gtype in ("spearman_rank_correlation", "ranking"):
         ans_field = str(config.get("answer_field", "predictions"))
-        out[ans_field] = dict(config.get("ground_truth", {}))
+        preds = dict(config.get("ground_truth", {}))
+        required_total = config.get("required_total_count")
+        if isinstance(required_total, int) and required_total > len(preds):
+            idx = 1
+            while len(preds) < required_total:
+                cand = f"C{idx:04d}"
+                if cand not in preds:
+                    preds[cand] = 0.0
+                idx += 1
+        out[ans_field] = preds
     elif gtype == "predicate_leaf":
         if config.get("role") == "hard_fail":
             return
@@ -319,10 +416,7 @@ def _populate_gold_from_spec(spec: dict[str, Any], out: dict[str, Any]) -> None:
         ]
         summary = "\n".join(f"- {d}" for d in positive)
         steps_set = {
-            s
-            for c in criteria
-            if isinstance(c, dict)
-            for s in (c.get("steps_applied") or [])
+            s for c in criteria if isinstance(c, dict) for s in (c.get("steps_applied") or [])
         }
         if steps_set and isinstance(af, str):
             for s in sorted(steps_set):
@@ -374,6 +468,7 @@ __all__ = [
     "DEFAULT_TASK_TIMEOUT",
     "DEFAULT_TOOL_TIMEOUT",
     "EVAL_VERSION",
+    "SUPPORTED_AGENTS",
     "LatchBioAgent",
     "LatchBioBenchmark",
     "LatchBioTier",

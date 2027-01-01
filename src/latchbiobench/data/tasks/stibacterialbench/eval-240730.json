@@ -12,7 +12,8 @@
   "uses_rubric": false,
   "grader_types": [
     "average_of",
-    "numeric_range"
+    "numeric_range",
+    "numeric_tolerance"
   ],
   "sandbox_profile": "stibacterialbench",
   "docker_image": "public.ecr.aws/p5z7v3z8/ddf842/4c40e22618:stibench_env_v1-tree-10273cede4a1",
@@ -273,15 +274,18 @@
             "ground_truth": {
               "s01_s03": 0
             },
-            "ranges": {
+            "tolerances": {
               "s01_s03": {
-                "max": 1.5,
-                "min": -0.5
+                "integer": true,
+                "lower": 0,
+                "min_value": 0,
+                "type": "absolute",
+                "upper": 1
               }
             }
           },
           "name": "s01-s03 genomic SNP distance",
-          "type": "numeric_range"
+          "type": "numeric_tolerance"
         },
         {
           "config": {

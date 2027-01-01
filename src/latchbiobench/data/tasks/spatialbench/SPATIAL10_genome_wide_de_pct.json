@@ -38,7 +38,8 @@
       "tolerances": {
         "pct_de": {
           "type": "absolute",
-          "value": 8
+          "value": 8,
+          "min_value": 0
         }
       },
       "ground_truth": {

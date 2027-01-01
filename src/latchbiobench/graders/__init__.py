@@ -32,7 +32,11 @@ from latchbiobench.graders.rank_correlation import (
     RankingGrader,
     SpearmanRankCorrelationGrader,
 )
-from latchbiobench.graders.rubric import evaluate_rubric
+from latchbiobench.graders.rubric import (
+    DEFAULT_VERDICT_RETRIES,
+    RubricGradingError,
+    evaluate_rubric,
+)
 
 GRADER_REGISTRY: dict[str, type[BinaryGrader]] = {
     "numeric_tolerance": NumericToleranceGrader,
@@ -56,8 +60,7 @@ def get_grader(grader_type: str) -> BinaryGrader:
     """Instantiate a deterministic grader class by type name."""
     if grader_type not in GRADER_REGISTRY:
         raise ValueError(
-            f"Unknown grader type: {grader_type}. "
-            f"Available: {sorted(GRADER_REGISTRY.keys())}"
+            f"Unknown grader type: {grader_type}. Available: {sorted(GRADER_REGISTRY.keys())}"
         )
     return GRADER_REGISTRY[grader_type]()
 
@@ -109,9 +112,7 @@ async def evaluate_task_graders(
 ) -> GraderResult:
     """Evaluate a task's top-level ``grader`` or ``graders[]`` + ``scoring`` policy."""
     if grader is not None:
-        return await evaluate_grader_spec(
-            agent_answer, grader, judge_model=judge_model
-        )
+        return await evaluate_grader_spec(agent_answer, grader, judge_model=judge_model)
 
     if not graders:
         return GraderResult(
@@ -123,9 +124,7 @@ async def evaluate_task_graders(
         )
 
     if len(graders) == 1:
-        return await evaluate_grader_spec(
-            agent_answer, graders[0], judge_model=judge_model
-        )
+        return await evaluate_grader_spec(agent_answer, graders[0], judge_model=judge_model)
 
     sub_results: list[tuple[dict[str, Any], GraderResult]] = []
     for spec in graders:
@@ -190,6 +189,7 @@ async def evaluate_task_graders(
 
 
 __all__ = [
+    "DEFAULT_VERDICT_RETRIES",
     "GRADER_REGISTRY",
     "MISSING",
     "AllOfGrader",
@@ -205,6 +205,7 @@ __all__ = [
     "NumericToleranceGrader",
     "PredicateLeafGrader",
     "RankingGrader",
+    "RubricGradingError",
     "SpearmanRankCorrelationGrader",
     "evaluate_composite_predicate_leaf",
     "evaluate_grader_spec",

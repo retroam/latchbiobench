@@ -40,4 +40,4 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
       - name: Check the generated sections are current
-        run: uv run inspect-evals-readmes generate --check
+        run: make check-readmes

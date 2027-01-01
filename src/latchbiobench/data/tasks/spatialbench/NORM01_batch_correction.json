@@ -38,7 +38,8 @@
       "tolerances": {
         "n_hvgs": {
           "type": "absolute",
-          "value": 10000
+          "value": 10000,
+          "min_value": 0
         },
         "mean_max_sample_fraction": {
           "type": "absolute",

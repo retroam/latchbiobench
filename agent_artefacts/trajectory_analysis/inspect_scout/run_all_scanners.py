@@ -25,6 +25,7 @@ import json
 import sys
 from pathlib import Path
 
+from inspect_ai.model import GenerateConfig
 from inspect_scout import scan, transcripts_from
 from scanners import DEFAULT_SCANNERS, InspectEvalScanner
 
@@ -201,10 +202,38 @@ def main():
         action="store_true",
         help="Report how many samples would be analyzed without running",
     )
+    parser.add_argument(
+        "--max-transcripts",
+        type=int,
+        default=None,
+        help="Maximum concurrent transcripts to scan",
+    )
+    parser.add_argument(
+        "--max-processes",
+        type=int,
+        default=None,
+        help="Maximum worker processes for inspect_scout.scan()",
+    )
+    parser.add_argument(
+        "--max-connections",
+        type=int,
+        default=None,
+        help="Maximum concurrent model connections",
+    )
+    parser.add_argument(
+        "--scanners",
+        "-s",
+        nargs="+",
+        default=None,
+        help="Optional subset of scanner names to run",
+    )
     args = parser.parse_args()
 
     # Collect all scanners (handles duplicates)
     eval_scanners = collect_scanners(args.eval_name, args.extra_scanners)
+    if args.scanners:
+        wanted = set(args.scanners)
+        eval_scanners = [s for s in eval_scanners if s.name in wanted]
 
     # Save metadata for analyze_validity.py
     output_path = Path(args.output)
@@ -238,14 +267,22 @@ def main():
         return
 
     # Run the scan (limit and shuffle are passed to scan() which handles them)
-    status = scan(
-        scanners=scanners,
-        transcripts=transcripts,
-        model=args.model,
-        results=args.output,
-        limit=args.limit if args.limit > 0 else None,
-        shuffle=args.shuffle if args.limit > 0 else None,
-    )
+    scan_kwargs: dict = {
+        "scanners": scanners,
+        "transcripts": transcripts,
+        "model": args.model,
+        "scans": args.output,
+        "limit": args.limit if args.limit > 0 else None,
+        "shuffle": args.shuffle if args.limit > 0 else None,
+    }
+    if args.max_transcripts is not None:
+        scan_kwargs["max_transcripts"] = args.max_transcripts
+    if args.max_processes is not None:
+        scan_kwargs["max_processes"] = args.max_processes
+    if args.max_connections is not None:
+        scan_kwargs["model_config"] = GenerateConfig(max_connections=args.max_connections)
+
+    status = scan(**scan_kwargs)
 
     print(f"\nScan complete. Status: {status}")
     print(f"Results saved to: {args.output}")

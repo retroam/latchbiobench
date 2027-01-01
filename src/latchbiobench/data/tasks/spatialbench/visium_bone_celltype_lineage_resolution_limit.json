@@ -42,15 +42,18 @@
         },
         "cd3d_detection_pct": {
           "type": "absolute",
-          "value": 2
+          "value": 2,
+          "min_value": 0
         },
         "elane_detection_pct": {
           "type": "absolute",
-          "value": 2
+          "value": 2,
+          "min_value": 0
         },
         "n_resolvable_lineages": {
           "type": "absolute",
-          "value": 1
+          "value": 1,
+          "min_value": 0
         }
       },
       "ground_truth": {

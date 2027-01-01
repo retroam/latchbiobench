@@ -38,7 +38,8 @@
       "tolerances": {
         "n_chry_father_son_discordant": {
           "type": "absolute",
-          "value": 5
+          "value": 5,
+          "min_value": 0
         }
       },
       "ground_truth": {

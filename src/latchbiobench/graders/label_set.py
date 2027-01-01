@@ -12,17 +12,13 @@ from latchbiobench.graders.base import BinaryGrader, GraderResult
 from latchbiobench.graders.list_contract import check_list_cardinality
 
 
-def _normalize_labels(
-    value: object, *, label: str
-) -> tuple[list[str] | None, str | None]:
+def _normalize_labels(value: object, *, label: str) -> tuple[list[str] | None, str | None]:
     if not isinstance(value, list):
         return None, f"{label} must be a list, got {type(value).__name__}"
     normalized: list[str] = []
     for index, item in enumerate(value):
         if not isinstance(item, (str, int, float, bool)):
-            return None, (
-                f"{label}[{index}] must be a string or number, got {type(item).__name__}"
-            )
+            return None, (f"{label}[{index}] must be a string or number, got {type(item).__name__}")
         if isinstance(item, float) and not math.isfinite(item):
             return None, f"{label}[{index}] must be finite, got {item!r}"
         normalized.append(str(item))
@@ -45,9 +41,7 @@ def _failed_result(
 class LabelSetJaccardGrader(BinaryGrader):
     """Compare predicted label sets against ground truth using Jaccard similarity."""
 
-    def evaluate_answer(
-        self, agent_answer: dict[str, Any], config: dict[str, Any]
-    ) -> GraderResult:
+    def evaluate_answer(self, agent_answer: dict[str, Any], config: dict[str, Any]) -> GraderResult:
         if not isinstance(config, dict):
             return _failed_result(
                 agent_answer, "config must be an object", configuration_error=True
@@ -89,9 +83,7 @@ class LabelSetJaccardGrader(BinaryGrader):
                 configuration_error=True,
             )
 
-        configured_cardinality = check_list_cardinality(
-            [], config.get("expected_count")
-        )
+        configured_cardinality = check_list_cardinality([], config.get("expected_count"))
         if configured_cardinality.configuration_error is not None:
             return _failed_result(
                 agent_answer,
@@ -110,9 +102,7 @@ class LabelSetJaccardGrader(BinaryGrader):
             agent_answer[answer_field], label=f"agent_answer.{answer_field}"
         )
         if predicted_labels is None:
-            return _failed_result(
-                agent_answer, predicted_error or "Invalid predicted labels"
-            )
+            return _failed_result(agent_answer, predicted_error or "Invalid predicted labels")
 
         cardinality = check_list_cardinality(
             predicted_labels, configured_cardinality.expected_count
@@ -147,6 +137,12 @@ class LabelSetJaccardGrader(BinaryGrader):
                 f"{jaccard_index:.3f} (threshold: {float(pass_threshold):.3f})"
             ),
         ]
+        if cardinality.expected_count is not None:
+            lines.append(
+                f"  {'+' if cardinality.passed else 'x'} Cardinality: "
+                f"submitted={cardinality.submitted_count}, unique={cardinality.unique_count} "
+                f"(expected exactly {cardinality.expected_count} unique)"
+            )
         return GraderResult(
             passed=passed,
             metrics=metrics,

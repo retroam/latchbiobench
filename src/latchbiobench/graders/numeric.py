@@ -45,10 +45,20 @@ def _validate_tolerance_entry(entry: object, location: str) -> str | None:
         "min",
         "max",
     }:
-        return (
-            f"{location}.type must be one of absolute/relative/min/max, "
-            f"got {tolerance_type!r}"
-        )
+        return f"{location}.type must be one of absolute/relative/min/max, got {tolerance_type!r}"
+
+    if "min_value" in entry and not is_finite_number(entry["min_value"]):
+        return f"{location}.min_value must be a finite number"
+    if "max_value" in entry and not is_finite_number(entry["max_value"]):
+        return f"{location}.max_value must be a finite number"
+    if (
+        "min_value" in entry
+        and "max_value" in entry
+        and float(entry["min_value"]) > float(entry["max_value"])
+    ):
+        return f"{location}.min_value must be <= max_value"
+    if "integer" in entry and not isinstance(entry["integer"], bool):
+        return f"{location}.integer must be a boolean"
 
     has_value = "value" in entry
     has_lower = "lower" in entry
@@ -111,15 +121,11 @@ def _validate_ranges(ground_truth: dict[str, Any], ranges: object) -> str | None
         if float(minimum) >= float(maximum):
             return f"ranges[{field!r}] must define min < max"
         if not float(minimum) < float(expected) < float(maximum):
-            return (
-                f"ground_truth[{field!r}] must lie inside its configured open interval"
-            )
+            return f"ground_truth[{field!r}] must lie inside its configured open interval"
     return None
 
 
-def _invalid_agent_answer(
-    agent_answer: object, grader_name: str, reason: str
-) -> GraderResult:
+def _invalid_agent_answer(agent_answer: object, grader_name: str, reason: str) -> GraderResult:
     return GraderResult(
         passed=False,
         metrics={},
@@ -133,9 +139,7 @@ def _invalid_agent_answer(
 class NumericToleranceGrader(BinaryGrader):
     """Compare numeric fields against ground truth with absolute/relative/bound tolerances."""
 
-    def evaluate_answer(
-        self, agent_answer: dict[str, Any], config: dict[str, Any]
-    ) -> GraderResult:
+    def evaluate_answer(self, agent_answer: dict[str, Any], config: dict[str, Any]) -> GraderResult:
         if not isinstance(config, dict):
             return configuration_error_result(
                 agent_answer, "Numeric Tolerance Check", "config must be an object"
@@ -179,9 +183,6 @@ class NumericToleranceGrader(BinaryGrader):
                     failures.append(f"{field}: cannot parse '{actual_value}' as number")
                     continue
 
-            if isinstance(actual_value, bool):
-                actual_value = int(actual_value)
-
             if actual_value is None:
                 all_pass = False
                 failures.append(f"{field}: got null/None value")
@@ -218,9 +219,7 @@ class NumericToleranceGrader(BinaryGrader):
             if tolerance_type == "absolute":
                 if has_asymmetric:
                     within_tolerance = (
-                        (expected_f - tolerance_lower)
-                        <= actual_f
-                        <= (expected_f + tolerance_upper)
+                        (expected_f - tolerance_lower) <= actual_f <= (expected_f + tolerance_upper)
                     )
                     error = actual_f - expected_f
                 else:
@@ -244,6 +243,20 @@ class NumericToleranceGrader(BinaryGrader):
                 within_tolerance = False
                 error = float("inf")
 
+            constraint_errors: list[str] = []
+            if "min_value" in tolerance_config and actual_f < float(tolerance_config["min_value"]):
+                constraint_errors.append(
+                    f"must be >= {tolerance_config['min_value']}, got {actual_value}"
+                )
+            if "max_value" in tolerance_config and actual_f > float(tolerance_config["max_value"]):
+                constraint_errors.append(
+                    f"must be <= {tolerance_config['max_value']}, got {actual_value}"
+                )
+            if tolerance_config.get("integer") and not actual_f.is_integer():
+                constraint_errors.append(f"must be an integer, got {actual_value}")
+            if constraint_errors:
+                within_tolerance = False
+
             metrics[f"{field}_actual"] = actual_value
             metrics[f"{field}_expected"] = expected_value
             metrics[f"{field}_error"] = error
@@ -251,14 +264,14 @@ class NumericToleranceGrader(BinaryGrader):
 
             if not within_tolerance:
                 all_pass = False
-                if tolerance_type == "min":
+                if constraint_errors:
+                    failures.append(f"{field}: {'; '.join(constraint_errors)}")
+                elif tolerance_type == "min":
                     failures.append(
                         f"{field}: {actual_value} (minimum required: {tolerance_value})"
                     )
                 elif tolerance_type == "max":
-                    failures.append(
-                        f"{field}: {actual_value} (maximum allowed: {tolerance_value})"
-                    )
+                    failures.append(f"{field}: {actual_value} (maximum allowed: {tolerance_value})")
                 elif has_asymmetric:
                     failures.append(
                         f"{field}: {actual_value} vs {expected_value} "
@@ -270,17 +283,12 @@ class NumericToleranceGrader(BinaryGrader):
                         f"(error: {error:.4f}, tolerance: {tolerance_value})"
                     )
 
-        reasoning = self._format_reasoning(
-            ground_truth, tolerances, metrics, failures, all_pass
-        )
+        reasoning = self._format_reasoning(ground_truth, tolerances, metrics, failures, all_pass)
         total_fields = len(ground_truth)
-        fields_passed = sum(
-            1 for field in ground_truth if metrics.get(f"{field}_pass", False)
-        )
+        fields_passed = sum(1 for field in ground_truth if metrics.get(f"{field}_pass", False))
         score = fields_passed / total_fields if total_fields > 0 else 0.0
         field_scores = {
-            field: float(bool(metrics.get(f"{field}_pass", False)))
-            for field in ground_truth
+            field: float(bool(metrics.get(f"{field}_pass", False))) for field in ground_truth
         }
         return GraderResult(
             passed=all_pass,
@@ -311,9 +319,7 @@ class NumericToleranceGrader(BinaryGrader):
                 if not isinstance(tolerance_config, dict):
                     tolerance_config = {}
                 tolerance_type = tolerance_config.get("type", "absolute")
-                has_asymmetric = (
-                    "lower" in tolerance_config and "upper" in tolerance_config
-                )
+                has_asymmetric = "lower" in tolerance_config and "upper" in tolerance_config
                 if tolerance_type == "min":
                     tol_val = tolerance_config.get("value", expected)
                     lines.append(f"  {check} {field}: {actual} (minimum: {tol_val})")
@@ -326,9 +332,7 @@ class NumericToleranceGrader(BinaryGrader):
                         f"(allowed: -{tolerance_config['lower']}/+{tolerance_config['upper']})"
                     )
                 else:
-                    lines.append(
-                        f"  {check} {field}: {actual} vs {expected} (error: {error:.4f})"
-                    )
+                    lines.append(f"  {check} {field}: {actual} vs {expected} (error: {error:.4f})")
         if not passed and failures:
             lines.extend(["", "Failures:"])
             lines.extend(f"  - {failure}" for failure in failures)
@@ -338,9 +342,7 @@ class NumericToleranceGrader(BinaryGrader):
 class NumericRangeGrader(BinaryGrader):
     """Compare numeric fields against strict open intervals ``(min, max)``."""
 
-    def evaluate_answer(
-        self, agent_answer: dict[str, Any], config: dict[str, Any]
-    ) -> GraderResult:
+    def evaluate_answer(self, agent_answer: dict[str, Any], config: dict[str, Any]) -> GraderResult:
         if not isinstance(config, dict):
             return configuration_error_result(
                 agent_answer, "Numeric Range Check", "config must be an object"
@@ -394,9 +396,6 @@ class NumericRangeGrader(BinaryGrader):
                     metrics[f"{field}_pass"] = False
                     continue
 
-            if isinstance(actual_value, bool):
-                actual_value = int(actual_value)
-
             if actual_value is None or not is_finite_number(actual_value):
                 all_pass = False
                 failures.append(f"{field}: expected a finite numeric value")
@@ -427,17 +426,14 @@ class NumericRangeGrader(BinaryGrader):
             lines.extend(f"  - {failure}" for failure in failures)
 
         total_fields = len(ground_truth)
-        fields_passed = sum(
-            1 for field in ground_truth if metrics.get(f"{field}_pass", False)
-        )
+        fields_passed = sum(1 for field in ground_truth if metrics.get(f"{field}_pass", False))
         score = fields_passed / total_fields if total_fields > 0 else 0.0
         field_scores = {
-            field: float(bool(metrics.get(f"{field}_pass", False)))
-            for field in ground_truth
+            field: float(bool(metrics.get(f"{field}_pass", False))) for field in ground_truth
         }
         return GraderResult(
             passed=all_pass,
-            metrics=metrics,
+            metrics=_json_safe_metrics(metrics),
             reasoning="\n".join(lines),
             agent_answer=agent_answer,
             score=score,

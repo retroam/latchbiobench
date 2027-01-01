@@ -20,7 +20,7 @@ def _normalize_choice(value: object) -> str | None:
         normalized = value.strip().upper()
         return normalized or None
     if isinstance(value, bool):
-        return str(value).upper()
+        return None
     if isinstance(value, int):
         return str(value)
     if isinstance(value, float):

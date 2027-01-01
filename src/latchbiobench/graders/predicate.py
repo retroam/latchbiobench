@@ -66,15 +66,11 @@ def predicate_score_max(predicate: Any) -> float:
     if isinstance(table, dict):
         raw_scores.extend(table.values())
     raw_scores.append(predicate.get("default", 0))
-    scores = [
-        s
-        for raw in raw_scores
-        if (s := _finite_float(raw)) is not None and s > 0.0
-    ]
+    scores = [s for raw in raw_scores if (s := _finite_float(raw)) is not None and s > 0.0]
     return max(scores, default=0.0)
 
 
-def resolve_jsonpath(value: Any, path: str) -> list[Any]:
+def resolve_jsonpath(value: Any, path: str, *, strict_containers: bool = False) -> list[Any]:
     """Resolve a restricted JSONPath (``$.a.b[*].c``) against ``value``."""
     if not isinstance(path, str) or not path.startswith("$"):
         raise ValueError(f"jsonpath must start with '$', got {path!r}")
@@ -84,17 +80,27 @@ def resolve_jsonpath(value: Any, path: str) -> list[Any]:
     while pos < len(rest):
         match = _JSONPATH_TOKEN_RE.match(rest, pos)
         if match is None:
-            raise ValueError(
-                f"unsupported jsonpath token in {path!r} at offset {pos + 1}"
-            )
+            raise ValueError(f"unsupported jsonpath token in {path!r} at offset {pos + 1}")
         if match.group(1) is not None:
             name = match.group(1)
-            current = [v[name] for v in current if isinstance(v, dict) and name in v]
+            next_items: list[Any] = []
+            for v in current:
+                if not isinstance(v, dict):
+                    if strict_containers:
+                        raise ValueError(
+                            f"expected object for {path!r} at '.{name}', got {type(v).__name__}"
+                        )
+                    continue
+                if name in v:
+                    next_items.append(v[name])
+            current = next_items
         else:
             flattened: list[Any] = []
             for v in current:
                 if isinstance(v, list):
                     flattened.extend(v)
+                elif strict_containers:
+                    raise ValueError(f"expected list for {path!r}, got {type(v).__name__}")
             current = flattened
         pos = match.end()
     return current
@@ -139,9 +145,7 @@ def _as_set(value: Any) -> set[Any]:
         return set(value)
     if isinstance(value, str):
         return {value}
-    raise ValueError(
-        f"expected list/tuple/set/str for set-valued op, got {type(value).__name__}"
-    )
+    raise ValueError(f"expected list/tuple/set/str for set-valued op, got {type(value).__name__}")
 
 
 def _max_jaccard(value: set[Any], possible_sets: list[Any]) -> float:
@@ -158,14 +162,18 @@ def _as_comparable_number(actual: str) -> float | None:
     return numeric if math.isfinite(numeric) else None
 
 
-def _values_equal(actual: Any, expected: Any) -> bool:
-    if (
-        isinstance(expected, (int, float))
-        and not isinstance(expected, bool)
-        and isinstance(actual, str)
-    ):
+def _values_equal(actual: Any, expected: Any, *, case_insensitive_str: bool = False) -> bool:
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return isinstance(actual, bool) and isinstance(expected, bool) and actual is expected
+    if isinstance(actual, float) and math.isnan(actual):
+        return False
+    if isinstance(expected, float) and math.isnan(expected):
+        return False
+    if isinstance(expected, (int, float)) and isinstance(actual, str):
         numeric_actual = _as_comparable_number(actual)
         return numeric_actual is not None and numeric_actual == expected
+    if case_insensitive_str and isinstance(actual, str) and isinstance(expected, str):
+        return actual.strip().casefold() == expected.strip().casefold()
     return bool(actual == expected)
 
 
@@ -189,24 +197,24 @@ def predicate_configuration_error(
         args = predicate.get("args")
         return None if isinstance(args, list) and args else f"{path}.args must be non-empty"
     if op == "unordered_set_eq":
-        return None if isinstance(predicate.get("expected"), list) else f"{path}.expected must be a list"
+        return (
+            None
+            if isinstance(predicate.get("expected"), list)
+            else f"{path}.expected must be a list"
+        )
     if op in {"and", "or"}:
         args = predicate.get("args")
         if not isinstance(args, list) or not args:
             return f"{path}.args must be a non-empty list"
         for i, child in enumerate(args):
-            err = predicate_configuration_error(
-                child, path=f"{path}.args[{i}]", depth=depth + 1
-            )
+            err = predicate_configuration_error(child, path=f"{path}.args[{i}]", depth=depth + 1)
             if err is not None:
                 return err
         return None
     if op == "not":
         if "arg" not in predicate:
             return f"{path} requires 'arg'"
-        return predicate_configuration_error(
-            predicate["arg"], path=f"{path}.arg", depth=depth + 1
-        )
+        return predicate_configuration_error(predicate["arg"], path=f"{path}.arg", depth=depth + 1)
     if op in {"any", "every", "none"}:
         jsonpath = predicate.get("path")
         if not isinstance(jsonpath, str):
@@ -239,7 +247,11 @@ def predicate_configuration_error(
                 return f"{path}.threshold must be in [0, 1]"
         return None
     if op == "f1":
-        return None if isinstance(predicate.get("expected"), list) else f"{path}.expected must be a list"
+        return (
+            None
+            if isinstance(predicate.get("expected"), list)
+            else f"{path}.expected must be a list"
+        )
     if op == "weighted_label":
         table = predicate.get("table")
         if not isinstance(table, dict):
@@ -273,58 +285,62 @@ def binary_score_applies(role: Any, is_scalar: bool, binary_score: Any) -> bool:
     return binary_score is True and is_scalar and role in {"gate", "additive"}
 
 
-def evaluate_predicate(pred: Any, value: Any) -> bool | float:
+def evaluate_predicate(
+    pred: Any, value: Any, *, case_insensitive_str: bool = False
+) -> bool | float:
     """Evaluate a predicate AST node against ``value``."""
     if not isinstance(pred, dict) or "op" not in pred:
         raise ValueError(f"predicate must be a dict with 'op', got {pred!r}")
     op = pred["op"]
 
     if op == "equals":
-        return _values_equal(value, pred["arg"])
+        return _values_equal(value, pred["arg"], case_insensitive_str=case_insensitive_str)
     if op == "in":
-        args = pred["args"]
-        if value in args and not (isinstance(value, float) and math.isnan(value)):
-            return True
-        if not isinstance(value, str):
-            return False
-        numeric_value = _as_comparable_number(value)
-        return numeric_value is not None and any(
-            numeric_value == candidate
-            for candidate in args
-            if isinstance(candidate, (int, float)) and not isinstance(candidate, bool)
+        return any(
+            _values_equal(value, candidate, case_insensitive_str=case_insensitive_str)
+            for candidate in pred["args"]
         )
     if op == "unordered_set_eq":
         return _as_set(value) == _as_set(pred["expected"])
     if op == "and":
-        return all(evaluate_predicate(p, value) for p in pred["args"])
+        return all(
+            evaluate_predicate(p, value, case_insensitive_str=case_insensitive_str)
+            for p in pred["args"]
+        )
     if op == "or":
-        return any(evaluate_predicate(p, value) for p in pred["args"])
-    if op == "not":
-        return not evaluate_predicate(pred["arg"], value)
-    if op == "any":
         return any(
-            evaluate_predicate(pred["body"], v)
-            for v in resolve_jsonpath(value, pred["path"])
+            evaluate_predicate(p, value, case_insensitive_str=case_insensitive_str)
+            for p in pred["args"]
+        )
+    if op == "not":
+        return not evaluate_predicate(pred["arg"], value, case_insensitive_str=case_insensitive_str)
+    if op == "any":
+        matches = resolve_jsonpath(value, pred["path"], strict_containers=True)
+        return any(
+            evaluate_predicate(pred["body"], v, case_insensitive_str=case_insensitive_str)
+            for v in matches
         )
     if op == "every":
-        matches = resolve_jsonpath(value, pred["path"])
+        matches = resolve_jsonpath(value, pred["path"], strict_containers=True)
         return len(matches) > 0 and all(
-            evaluate_predicate(pred["body"], v) for v in matches
+            evaluate_predicate(pred["body"], v, case_insensitive_str=case_insensitive_str)
+            for v in matches
         )
     if op == "none":
-        matches = resolve_jsonpath(value, pred["path"])
+        matches = resolve_jsonpath(value, pred["path"], strict_containers=True)
         return len(matches) > 0 and not any(
-            evaluate_predicate(pred["body"], v) for v in matches
+            evaluate_predicate(pred["body"], v, case_insensitive_str=case_insensitive_str)
+            for v in matches
         )
     if op == "field":
         name = pred["name"]
         if not isinstance(value, dict) or name not in value:
             return False
-        return evaluate_predicate(pred["body"], value[name])
-    if op == "jaccard_ge":
-        return _max_jaccard(_as_set(value), pred["possible_sets"]) >= float(
-            pred["threshold"]
+        return evaluate_predicate(
+            pred["body"], value[name], case_insensitive_str=case_insensitive_str
         )
+    if op == "jaccard_ge":
+        return _max_jaccard(_as_set(value), pred["possible_sets"]) >= float(pred["threshold"])
     if op == "f1":
         return _f1(_as_set(value), _as_set(pred["expected"]))
     if op == "jaccard":
@@ -358,7 +374,8 @@ def apply_role(
             passed = score >= threshold
             return "scoring", passed, score_max if passed else 0.0
         if role == "additive":
-            return "scoring", True, score
+            passed = score > 0.0 and score >= threshold
+            return "scoring", passed, score
         return "scoring", score >= threshold, score
     return "scoring", False, 0.0
 
@@ -366,9 +383,7 @@ def apply_role(
 class PredicateLeafGrader(BinaryGrader):
     """Evaluate a root-level predicate leaf (``gate`` or ``hard_fail``)."""
 
-    def evaluate_answer(
-        self, agent_answer: dict[str, Any], config: dict[str, Any]
-    ) -> GraderResult:
+    def evaluate_answer(self, agent_answer: dict[str, Any], config: dict[str, Any]) -> GraderResult:
         if not isinstance(config, dict):
             return GraderResult(
                 passed=False,
@@ -381,13 +396,13 @@ class PredicateLeafGrader(BinaryGrader):
         predicate = config.get("predicate")
         role = config.get("role")
         answer_field = config.get("answer_field")
-        threshold = float(config.get("threshold", 1.0))
+        raw_threshold = config.get("threshold", 1.0)
         binary_score = config.get("binary_score", False)
         name = config.get("name") or "predicate_leaf"
         score_max = 1.0 if role == "hard_fail" else predicate_score_max(predicate)
 
         err = predicate_configuration_error(predicate) or threshold_configuration_error(
-            predicate, threshold
+            predicate, raw_threshold
         )
         if err is not None:
             return GraderResult(
@@ -407,6 +422,19 @@ class PredicateLeafGrader(BinaryGrader):
                 score=0.0,
                 score_max=score_max,
             )
+        if not isinstance(agent_answer, dict):
+            return GraderResult(
+                passed=False,
+                metrics={"invalid_answer": "agent answer must be an object"},
+                reasoning=f"{name}: FAIL (agent answer must be an object)",
+                agent_answer=None,
+                score=0.0,
+                score_max=score_max,
+            )
+
+        op = predicate.get("op") if isinstance(predicate, dict) else None
+        scalar = is_scalar_op(op)
+        threshold = float(raw_threshold) if scalar else 1.0
 
         value: Any
         if answer_field is None:
@@ -436,10 +464,8 @@ class PredicateLeafGrader(BinaryGrader):
                 score_max=score_max,
             )
 
-        op = predicate.get("op") if isinstance(predicate, dict) else None
-        scalar = is_scalar_op(op)
         try:
-            raw = evaluate_predicate(predicate, value)
+            raw = evaluate_predicate(predicate, value, case_insensitive_str=(role == "hard_fail"))
         except (ValueError, KeyError, TypeError) as exc:
             return GraderResult(
                 passed=False,
